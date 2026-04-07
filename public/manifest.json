@@ -1,0 +1,9 @@
+{
+  "short_name": "TrongCon",
+  "name": "TrongCon Admin",
+  "icons": [],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0A3150",
+  "background_color": "#ffffff"
+}
