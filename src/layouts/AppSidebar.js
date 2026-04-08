@@ -13,6 +13,7 @@ export default function AppSidebar() {
     const next = [];
     if (pathname.startsWith('/app/users')) next.push('users');
     if (pathname.startsWith('/app/articles')) next.push('contents');
+    if (pathname.startsWith('/app/equipments')) next.push('contents');
     if (pathname.startsWith('/app/categories')) next.push('systems');
     setOpenKeys(next);
   }, [pathname]);

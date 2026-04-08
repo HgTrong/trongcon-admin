@@ -4,6 +4,10 @@ import {
   UserOutlined,
   FileTextOutlined,
   SettingOutlined,
+  TeamOutlined,
+  ReadOutlined,
+  ToolOutlined,
+  AppstoreOutlined,
 } from '@ant-design/icons';
 
 export function getMenuItems() {
@@ -20,6 +24,7 @@ export function getMenuItems() {
       children: [
         {
           key: '/app/users',
+          icon: <TeamOutlined />,
           label: 'Users',
         },
       ],
@@ -31,7 +36,13 @@ export function getMenuItems() {
       children: [
         {
           key: '/app/articles',
+          icon: <ReadOutlined />,
           label: 'Articles',
+        },
+        {
+          key: '/app/equipments',
+          icon: <ToolOutlined />,
+          label: 'Equipments',
         },
       ],
     },
@@ -42,6 +53,7 @@ export function getMenuItems() {
       children: [
         {
           key: '/app/categories',
+          icon: <AppstoreOutlined />,
           label: 'Categories',
         },
       ],

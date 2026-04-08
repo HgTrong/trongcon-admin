@@ -2,6 +2,7 @@ import Home from './home';
 import Users from './users';
 import Articles from './articles';
 import Categories from './categories';
+import Equipments from './equipments';
 
 export const routes = [
   {
@@ -30,6 +31,13 @@ export const routes = [
     name: 'Categories',
     icon: 'AppstoreOutlined',
     component: Categories,
+    exact: true,
+  },
+  {
+    path: 'equipments',
+    name: 'Equipments',
+    icon: 'ToolOutlined',
+    component: Equipments,
     exact: true,
   },
 ];
