@@ -44,6 +44,11 @@ export function getMenuItems() {
           icon: <ToolOutlined />,
           label: 'Equipments',
         },
+        {
+          key: '/app/muscles',
+          icon: <AppstoreOutlined />,
+          label: 'Muscles',
+        },
       ],
     },
     {

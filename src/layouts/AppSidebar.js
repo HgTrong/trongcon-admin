@@ -14,6 +14,7 @@ export default function AppSidebar() {
     if (pathname.startsWith('/app/users')) next.push('users');
     if (pathname.startsWith('/app/articles')) next.push('contents');
     if (pathname.startsWith('/app/equipments')) next.push('contents');
+    if (pathname.startsWith('/app/muscles')) next.push('contents');
     if (pathname.startsWith('/app/categories')) next.push('systems');
     setOpenKeys(next);
   }, [pathname]);

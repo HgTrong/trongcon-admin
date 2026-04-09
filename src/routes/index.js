@@ -3,6 +3,7 @@ import Users from './users';
 import Articles from './articles';
 import Categories from './categories';
 import Equipments from './equipments';
+import Muscles from './muscles';
 
 export const routes = [
   {
@@ -38,6 +39,13 @@ export const routes = [
     name: 'Equipments',
     icon: 'ToolOutlined',
     component: Equipments,
+    exact: true,
+  },
+  {
+    path: 'muscles',
+    name: 'Muscles',
+    icon: 'AppstoreOutlined',
+    component: Muscles,
     exact: true,
   },
 ];
