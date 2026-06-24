@@ -8,6 +8,14 @@ import {
   ReadOutlined,
   ToolOutlined,
   AppstoreOutlined,
+  FireOutlined,
+  CalendarOutlined,
+  CalculatorOutlined,
+  PieChartOutlined,
+  ThunderboltOutlined,
+  ScheduleOutlined,
+  FundOutlined,
+  LineChartOutlined,
 } from '@ant-design/icons';
 
 export function getMenuItems() {
@@ -48,6 +56,53 @@ export function getMenuItems() {
           key: '/app/muscles',
           icon: <AppstoreOutlined />,
           label: 'Muscles',
+        },
+        {
+          key: '/app/foods',
+          icon: <FireOutlined />,
+          label: 'Foods',
+        },
+        {
+          key: '/app/exercises',
+          icon: <ThunderboltOutlined />,
+          label: 'Exercises',
+        },
+        {
+          key: '/app/routines',
+          icon: <ScheduleOutlined />,
+          label: 'Routines',
+        },
+        {
+          key: '/app/workouts',
+          icon: <FundOutlined />,
+          label: 'Workouts',
+        },
+        {
+          key: '/app/meal-plans',
+          icon: <CalendarOutlined />,
+          label: 'Meal plans',
+        },
+      ],
+    },
+    {
+      key: 'tools',
+      icon: <CalculatorOutlined />,
+      label: 'Tools',
+      children: [
+        {
+          key: '/app/tools/calorie',
+          icon: <CalculatorOutlined />,
+          label: 'Calorie calculator',
+        },
+        {
+          key: '/app/tools/macros',
+          icon: <PieChartOutlined />,
+          label: 'Macro calculator',
+        },
+        {
+          key: '/app/tools/one-rep-max',
+          icon: <LineChartOutlined />,
+          label: 'One rep max',
         },
       ],
     },

@@ -136,9 +136,10 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
     }
   };
 
-  const handleSubmit = async (values) => {
+  const handleSubmit = async (submittedValues) => {
     setLoading(true);
     try {
+      const values = { ...form.getFieldsValue(true), ...submittedValues };
       const body = {
         title: values.title,
         subtitle: values.subtitle || '',
@@ -270,12 +271,13 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
         </Button>,
       ]}
     >
-      <Form form={form} layout="vertical" onFinish={handleSubmit} style={{ marginTop: 4 }}>
+      <Form form={form} layout="vertical" preserve onFinish={handleSubmit} style={{ marginTop: 4 }}>
         <Tabs
           defaultActiveKey="post"
           size="small"
+          destroyInactiveTabPane={false}
           items={[
-            { key: 'post', label: 'Post', children: postTab },
+            { key: 'post', label: 'Post', children: postTab, forceRender: true },
             { key: 'content', label: 'Full text', children: contentTab, forceRender: true },
           ]}
         />
