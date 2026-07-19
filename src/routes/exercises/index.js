@@ -16,6 +16,7 @@ import { DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs';
 import * as exercisesApi from '../../api/exercises';
 import * as equipmentsApi from '../../api/equipments';
+import { createTableChangeHandler } from '../../utils/tablePagination';
 import ExerciseForm from './ExerciseForm';
 import logoTrongCon from '../../assets/img/logo-trongcon.png';
 
@@ -135,8 +136,22 @@ export default function Exercises() {
       dataIndex: 'thumbnail',
       width: 72,
       render: (_, record) => {
-        const src = record.thumbnail || record.demo_gif_1 || DEFAULT_IMAGE;
-        return <Image src={src} alt="" width={48} height={48} style={{ objectFit: 'cover' }} />;
+        if (record.thumbnail) {
+          return <Image src={record.thumbnail} alt="" width={48} height={48} style={{ objectFit: 'cover' }} />;
+        }
+        if (record.demo_video_1) {
+          return (
+            <video
+              src={record.demo_video_1}
+              width={48}
+              height={48}
+              muted
+              playsInline
+              style={{ objectFit: 'cover', borderRadius: 4 }}
+            />
+          );
+        }
+        return <Image src={DEFAULT_IMAGE} alt="" width={48} height={48} style={{ objectFit: 'cover' }} />;
       },
     },
     {
@@ -170,6 +185,15 @@ export default function Exercises() {
       dataIndex: 'status',
       width: 90,
       render: (v) => <Tag color={v === 'active' ? 'green' : 'default'}>{cap(v)}</Tag>,
+    },
+    {
+      title: 'Views',
+      dataIndex: 'views',
+      width: 90,
+      sorter: true,
+      sortDirections: ['descend', 'ascend', 'descend'],
+      sortOrder: orderBy === 'views' ? (orderDir === 'ASC' ? 'ascend' : 'descend') : null,
+      render: (v) => Number(v || 0).toLocaleString(),
     },
     { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
@@ -292,31 +316,20 @@ export default function Exercises() {
             selectedRowKeys,
             onChange: (keys) => setSelectedRowKeys(keys),
           }}
-          onChange={(_pagination, _filters, sorter) => {
-            if (sorter && sorter.field === 'id') {
-              if (sorter.order === 'ascend') {
-                setOrderBy('id');
-                setOrderDir('ASC');
-              } else if (sorter.order === 'descend') {
-                setOrderBy('id');
-                setOrderDir('DESC');
-              } else {
-                setOrderBy('id');
-                setOrderDir((prev) => (prev === 'DESC' ? 'ASC' : 'DESC'));
-              }
-              setPage(1);
-            }
-          }}
+          onChange={createTableChangeHandler({
+            setPage,
+            setLimit,
+            setOrderBy,
+            setOrderDir,
+            allowedSortFields: ['id', 'views'],
+            simpleSort: true,
+          })}
           pagination={{
             current: page,
             pageSize: limit,
             total,
             showSizeChanger: true,
             pageSizeOptions: ['10', '20', '50', '100'],
-            onChange: (p, ps) => {
-              setPage(p);
-              setLimit(ps);
-            },
           }}
         />
       </Space>

@@ -4,6 +4,7 @@ import { CopyOutlined, DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined, 
 import dayjs from 'dayjs';
 import * as routinesApi from '../../api/routines';
 import * as usersApi from '../../api/users';
+import { createTableChangeHandler } from '../../utils/tablePagination';
 import RoutineForm from './RoutineForm';
 import RoutineDetailDrawer from './RoutineDetailDrawer';
 
@@ -172,7 +173,7 @@ export default function Routines() {
         </Link>
       ),
     },
-    { title: 'User', dataIndex: 'user_email', width: 180, ellipsis: true, render: (v) => v || '—' },
+    { title: 'Posted by', dataIndex: 'user_email', width: 180, ellipsis: true, render: (v) => v || '—' },
     {
       title: 'Difficulty',
       dataIndex: 'difficulty',
@@ -295,31 +296,13 @@ export default function Routines() {
             selectedRowKeys,
             onChange: (keys) => setSelectedRowKeys(keys),
           }}
-          onChange={(_pagination, _filters, sorter) => {
-            if (sorter && sorter.field === 'id') {
-              if (sorter.order === 'ascend') {
-                setOrderBy('id');
-                setOrderDir('ASC');
-              } else if (sorter.order === 'descend') {
-                setOrderBy('id');
-                setOrderDir('DESC');
-              } else {
-                setOrderBy('id');
-                setOrderDir((prev) => (prev === 'DESC' ? 'ASC' : 'DESC'));
-              }
-              setPage(1);
-            }
-          }}
+          onChange={createTableChangeHandler({ setPage, setLimit, setOrderBy, setOrderDir })}
           pagination={{
             current: page,
             pageSize: limit,
             total,
             showSizeChanger: true,
             pageSizeOptions: ['10', '20', '50', '100'],
-            onChange: (p, ps) => {
-              setPage(p);
-              setLimit(ps);
-            },
           }}
         />
       </Space>

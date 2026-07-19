@@ -4,6 +4,7 @@ import { CopyOutlined, DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined, 
 import dayjs from 'dayjs';
 import * as mealPlansApi from '../../api/mealPlans';
 import * as usersApi from '../../api/users';
+import { createTableChangeHandler } from '../../utils/tablePagination';
 import MealPlanForm from './MealPlanForm';
 import MealPlanDetailDrawer from './MealPlanDetailDrawer';
 
@@ -118,9 +119,12 @@ export default function MealPlans() {
       setEditingRecord({
         ...rest,
         title: `Copy of ${detail.title}`,
-        items: (detail.items || []).map((it) => ({
-          food_id: it.food_id,
-          quantity: it.quantity || 1,
+        meals: (detail.meals || []).map((m) => ({
+          name: m.name,
+          items: (m.items || []).map((it) => ({
+            food_id: it.food_id,
+            quantity: it.quantity || 1,
+          })),
         })),
       });
       setFormOpen(true);
@@ -170,13 +174,14 @@ export default function MealPlans() {
         </Link>
       ),
     },
-    { title: 'User', dataIndex: 'user_email', width: 220, ellipsis: true, render: (v) => v || '—' },
+    { title: 'Posted by', dataIndex: 'user_email', width: 220, ellipsis: true, render: (v) => v || '—' },
     {
       title: 'Public',
       dataIndex: 'is_public',
       width: 90,
       render: (v) => <Tag color={v ? 'green' : 'default'}>{v ? 'Public' : 'Private'}</Tag>,
     },
+    { title: 'Meals', dataIndex: 'meal_count', width: 72, render: (v) => v ?? '—' },
     { title: 'P', dataIndex: 'total_protein', width: 80, render: (v) => num(v) },
     { title: 'C', dataIndex: 'total_carb', width: 80, render: (v) => num(v) },
     { title: 'F', dataIndex: 'total_fat', width: 80, render: (v) => num(v) },
@@ -274,31 +279,13 @@ export default function MealPlans() {
             selectedRowKeys,
             onChange: (keys) => setSelectedRowKeys(keys),
           }}
-          onChange={(_pagination, _filters, sorter) => {
-            if (sorter && sorter.field === 'id') {
-              if (sorter.order === 'ascend') {
-                setOrderBy('id');
-                setOrderDir('ASC');
-              } else if (sorter.order === 'descend') {
-                setOrderBy('id');
-                setOrderDir('DESC');
-              } else {
-                setOrderBy('id');
-                setOrderDir((prev) => (prev === 'DESC' ? 'ASC' : 'DESC'));
-              }
-              setPage(1);
-            }
-          }}
+          onChange={createTableChangeHandler({ setPage, setLimit, setOrderBy, setOrderDir })}
           pagination={{
             current: page,
             pageSize: limit,
             total,
             showSizeChanger: true,
             pageSizeOptions: ['10', '20', '50', '100'],
-            onChange: (p, ps) => {
-              setPage(p);
-              setLimit(ps);
-            },
           }}
         />
       </Space>

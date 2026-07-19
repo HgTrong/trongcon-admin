@@ -16,6 +16,9 @@ import {
   ScheduleOutlined,
   FundOutlined,
   LineChartOutlined,
+  BankOutlined,
+  IdcardOutlined,
+  CrownOutlined,
 } from '@ant-design/icons';
 
 export function getMenuItems() {
@@ -34,6 +37,28 @@ export function getMenuItems() {
           key: '/app/users',
           icon: <TeamOutlined />,
           label: 'Users',
+        },
+        {
+          key: '/app/subscription-plans',
+          icon: <CrownOutlined />,
+          label: 'Premium plans',
+        },
+      ],
+    },
+    {
+      key: 'gym',
+      icon: <BankOutlined />,
+      label: 'Gym',
+      children: [
+        {
+          key: '/app/branches',
+          icon: <BankOutlined />,
+          label: 'Branches',
+        },
+        {
+          key: '/app/trainers',
+          icon: <IdcardOutlined />,
+          label: 'Trainers (PT)',
         },
       ],
     },

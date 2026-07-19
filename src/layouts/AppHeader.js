@@ -29,8 +29,6 @@ const { Header } = Layout;
 const { Text } = Typography;
 const { confirm } = Modal;
 
-const primaryRed = '#da1f27';
-
 export default function AppHeader({ onOpenDrawer }) {
   const history = useHistory();
   const screens = Grid.useBreakpoint();
@@ -90,7 +88,8 @@ export default function AppHeader({ onOpenDrawer }) {
           {!screens.lg && (
             <Button
               type="link"
-              icon={<MenuFoldOutlined style={{ fontSize: 22, color: '#333' }} />}
+              className="trongcon-header-menu-btn"
+              icon={<MenuFoldOutlined style={{ fontSize: 22 }} />}
               onClick={onOpenDrawer}
             />
           )}
@@ -107,7 +106,7 @@ export default function AppHeader({ onOpenDrawer }) {
                   onOpenChange={setCacheOpen}
                   title={<span style={{ fontWeight: 600, fontSize: 13 }}>Reset Cache</span>}
                 >
-                  <Button type="primary" shape="round" style={{ backgroundColor: primaryRed, boxShadow: 'none', borderColor: primaryRed }}>
+                  <Button type="primary" shape="round">
                     Cache reset
                   </Button>
                 </Popover>
@@ -115,13 +114,19 @@ export default function AppHeader({ onOpenDrawer }) {
             )}
             {screens.lg && (
               <Col>
-                <Input placeholder="Search..." size="large" prefix={<SearchOutlined style={{ color: '#1890ff' }} />} allowClear />
+                <Input
+                  className="trongcon-header-search"
+                  placeholder="Search..."
+                  size="large"
+                  prefix={<SearchOutlined />}
+                  allowClear
+                />
               </Col>
             )}
             <Col>
               <Popover content={notificationContent} trigger="click" placement="bottomRight">
-                <Badge count={0}>
-                  <Button style={{ backgroundColor: '#808080', color: '#fff', border: 'none' }} icon={<BellOutlined style={{ fontSize: 20, color: '#fff' }} />} />
+                <Badge count={0} color="#da1f27">
+                  <Button className="trongcon-header-icon-btn" icon={<BellOutlined style={{ fontSize: 18 }} />} />
                 </Badge>
               </Popover>
             </Col>
@@ -150,7 +155,11 @@ export default function AppHeader({ onOpenDrawer }) {
                   </>
                 }
               >
-                <Avatar src={defaultAvatar} style={{ cursor: 'pointer' }} icon={<UserOutlined />} />
+                <Avatar
+                  src={defaultAvatar}
+                  style={{ cursor: 'pointer', border: '2px solid rgba(218, 31, 39, 0.45)' }}
+                  icon={<UserOutlined />}
+                />
               </Popover>
             </Col>
           </Row>

@@ -9,7 +9,15 @@ export default function AppDrawer({ visible, onClose }) {
   const items = getMenuItems();
 
   return (
-    <Drawer placement="left" closable={false} onClose={onClose} open={visible} zIndex={99999} bodyStyle={{ padding: 0 }}>
+    <Drawer
+      placement="left"
+      closable={false}
+      onClose={onClose}
+      open={visible}
+      zIndex={99999}
+      className="trongcon-admin-drawer"
+      bodyStyle={{ padding: 0 }}
+    >
       <div style={{ display: 'flex', justifyContent: 'center', margin: '24px 16px' }}>
         <img
           style={{ height: 56, width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
@@ -18,6 +26,7 @@ export default function AppDrawer({ visible, onClose }) {
         />
       </div>
       <Menu
+        theme="dark"
         mode="inline"
         selectedKeys={[pathname]}
         className="trongcon-admin-menu"

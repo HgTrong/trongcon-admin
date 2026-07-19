@@ -152,7 +152,7 @@ export default function MacroCalculator() {
 
         {result && (
           <>
-            <Card size="small" style={{ background: '#fafafa' }}>
+            <Card size="small" className="trongcon-tool-result">
               <Text type="secondary" style={{ display: 'block', textAlign: 'center', marginBottom: 12 }}>
                 PER MEAL ({result.meals_per_day} meals/day)
               </Text>
@@ -178,7 +178,7 @@ export default function MacroCalculator() {
               </Row>
             </Card>
 
-            <Card size="small" style={{ background: '#e6f4ff', borderColor: '#91caff' }}>
+            <Card size="small" className="trongcon-tool-highlight">
               <Row gutter={16} align="middle">
                 <Col xs={24} md={8}>
                   <Text type="secondary">DAILY TOTAL</Text>

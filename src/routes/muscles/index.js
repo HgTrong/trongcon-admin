@@ -3,6 +3,7 @@ import { Button, Card, Modal, Space, Table, Typography, message } from 'antd';
 import { DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as musclesApi from '../../api/muscles';
+import { createTableChangeHandler } from '../../utils/tablePagination';
 import MuscleForm from './MuscleForm';
 
 const { Title, Link } = Typography;
@@ -96,6 +97,8 @@ export default function Muscles() {
         </Link>
       ),
     },
+    { title: 'Region', dataIndex: 'region', width: 110 },
+    { title: 'Slug', dataIndex: 'slug', ellipsis: true, width: 140 },
     { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
       title: 'ID',
@@ -142,31 +145,13 @@ export default function Muscles() {
             selectedRowKeys,
             onChange: (keys) => setSelectedRowKeys(keys),
           }}
-          onChange={(pagination, _filters, sorter) => {
-            if (sorter && sorter.field === 'id') {
-              if (sorter.order === 'ascend') {
-                setOrderBy('id');
-                setOrderDir('ASC');
-              } else if (sorter.order === 'descend') {
-                setOrderBy('id');
-                setOrderDir('DESC');
-              } else {
-                setOrderBy('id');
-                setOrderDir((prev) => (prev === 'DESC' ? 'ASC' : 'DESC'));
-              }
-              setPage(1);
-            }
-          }}
+          onChange={createTableChangeHandler({ setPage, setLimit, setOrderBy, setOrderDir })}
           pagination={{
             current: page,
             pageSize: limit,
             total,
             showSizeChanger: true,
             pageSizeOptions: ['10', '20', '50', '100'],
-            onChange: (p, ps) => {
-              setPage(p);
-              setLimit(ps);
-            },
           }}
         />
       </Space>

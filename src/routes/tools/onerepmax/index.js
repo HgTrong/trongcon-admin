@@ -127,7 +127,7 @@ export default function OneRepMaxCalculator() {
         </Form>
 
         {displayOneRM != null && (
-          <Card type="inner" style={{ background: '#fafafa', textAlign: 'center' }}>
+          <Card type="inner" className="trongcon-tool-result" style={{ textAlign: 'center' }}>
             <Text type="secondary">YOUR ESTIMATED 1RM</Text>
             <Title level={1} style={{ margin: '8px 0', color: '#1677ff' }}>
               {displayOneRM} {unitLabel}

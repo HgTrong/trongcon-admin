@@ -1,0 +1,258 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px 72px;
+  background-color: #0a0a0a;
+  background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1920&q=80');
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.login-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.88) 72%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.92) 100%);
+  pointer-events: none;
+}
+
+.login-page__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-card {
+  padding: 36px 32px 28px;
+  background: rgba(18, 18, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+}
+
+.login-card__brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-card__logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 4px 12px rgba(218, 31, 39, 0.35));
+}
+
+.login-card__title {
+  margin: 0 !important;
+  font-family: 'Bebas Neue', 'Heebo', sans-serif !important;
+  font-size: 42px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.12em;
+  line-height: 1 !important;
+  color: #fff !important;
+}
+
+.login-card__subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: #da1f27;
+  text-transform: uppercase;
+}
+
+.login-card__subtitle::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: #da1f27;
+}
+
+.login-form .ant-form-item {
+  margin-bottom: 22px;
+}
+
+.login-form .ant-form-item-label > label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72) !important;
+  height: auto;
+}
+
+.login-form .ant-form-item-label > label.ant-form-item-required::before {
+  display: none !important;
+}
+
+.login-form .ant-input,
+.login-form .ant-input-affix-wrapper,
+.login-form .ant-input-password {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  padding: 10px 0 !important;
+  font-size: 15px;
+}
+
+.login-form .ant-input-affix-wrapper .ant-input {
+  border-bottom: none !important;
+  padding: 0 !important;
+}
+
+.login-form .ant-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.login-form .ant-input-affix-wrapper:focus,
+.login-form .ant-input-affix-wrapper-focused,
+.login-form .ant-input:focus {
+  border-bottom-color: #da1f27 !important;
+  box-shadow: none !important;
+}
+
+.login-form .ant-input-prefix,
+.login-form .ant-input-suffix {
+  color: rgba(255, 255, 255, 0.45);
+  margin-right: 10px;
+}
+
+.login-form__options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 28px;
+}
+
+.login-form__options .ant-checkbox-wrapper {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.login-form__options .ant-checkbox-inner {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.login-form__options .ant-checkbox-checked .ant-checkbox-inner {
+  background: #da1f27;
+  border-color: #da1f27;
+}
+
+.login-form__forgot {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #da1f27;
+  cursor: default;
+  opacity: 0.85;
+}
+
+.login-form__submit.ant-btn {
+  height: 48px;
+  border: none;
+  border-radius: 0;
+  background: #da1f27 !important;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(218, 31, 39, 0.35);
+}
+
+.login-form__submit.ant-btn:hover,
+.login-form__submit.ant-btn:focus {
+  background: #e8353d !important;
+  color: #fff !important;
+}
+
+.login-card__secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.login-card__secure .anticon {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+.login-card__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.login-card__status-optimal {
+  color: #3dd68c;
+  font-weight: 600;
+}
+
+.login-page__copyright {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  z-index: 1;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.28);
+  text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 22px 22px;
+  }
+
+  .login-card__title {
+    font-size: 36px !important;
+  }
+
+  .login-page__copyright {
+    left: 16px;
+    right: 16px;
+    font-size: 9px;
+  }
+}

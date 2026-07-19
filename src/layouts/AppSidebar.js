@@ -12,6 +12,7 @@ export default function AppSidebar() {
   useEffect(() => {
     const next = [];
     if (pathname.startsWith('/app/users')) next.push('users');
+    if (pathname.startsWith('/app/branches') || pathname.startsWith('/app/trainers')) next.push('gym');
     if (pathname.startsWith('/app/articles')) next.push('contents');
     if (pathname.startsWith('/app/equipments')) next.push('contents');
     if (pathname.startsWith('/app/muscles')) next.push('contents');
@@ -27,7 +28,7 @@ export default function AppSidebar() {
 
   return (
     <Menu
-      theme="light"
+      theme="dark"
       mode="inline"
       selectedKeys={[pathname]}
       openKeys={openKeys}

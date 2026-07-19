@@ -92,7 +92,11 @@ export default function FoodForm({ open, record, onClose, onSaved }) {
           <Input maxLength={200} showCount />
         </Form.Item>
 
-        <Form.Item label="Serving size (g)" name="serving_size_g">
+        <Form.Item
+          label="Serving size (g)"
+          name="serving_size_g"
+          extra="1 serving = this many grams. Macros below are per 1 serving (not always 100g)."
+        >
           <InputNumber
             min={0}
             precision={2}

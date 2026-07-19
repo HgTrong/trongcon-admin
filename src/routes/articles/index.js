@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Image, Modal, Space, Table, Typography, message } from 'antd';
+import { Button, Card, Image, Input, Modal, Select, Space, Switch, Table, Typography, message } from 'antd';
 import { DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as articlesApi from '../../api/articles';
+import * as categoriesApi from '../../api/categories';
+import { createTableChangeHandler } from '../../utils/tablePagination';
 import ArticleForm from './ArticleForm';
 import logoTrongCon from '../../assets/img/logo-trongcon.png';
 
@@ -24,11 +26,43 @@ export default function Articles() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [keyword, setKeyword] = useState('');
+  const [searchQ, setSearchQ] = useState('');
+  const [featuredFilter, setFeaturedFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [categoryOptions, setCategoryOptions] = useState([]);
+  const [togglingFeatured, setTogglingFeatured] = useState({});
+
+  useEffect(() => {
+    categoriesApi
+      .listCategories({ page: 1, limit: 500, order_by: 'name', order_dir: 'ASC' })
+      .then((res) => {
+        const cats = res.data || [];
+        setCategoryOptions(cats.map((c) => ({ value: c.id, label: c.name })));
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => setSearchQ(keyword.trim()), 300);
+    return () => clearTimeout(t);
+  }, [keyword]);
+
+  const featuredParam =
+    featuredFilter === 'true' ? true : featuredFilter === 'false' ? false : undefined;
 
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await articlesApi.listArticles({ page, limit, order_by: orderBy, order_dir: orderDir });
+      const res = await articlesApi.listArticles({
+        page,
+        limit,
+        order_by: orderBy,
+        order_dir: orderDir,
+        q: searchQ,
+        featured: featuredParam,
+        category_id: categoryFilter || undefined,
+      });
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
@@ -38,7 +72,11 @@ export default function Articles() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, orderBy, orderDir]);
+  }, [page, limit, orderBy, orderDir, searchQ, featuredParam, categoryFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQ, featuredFilter, categoryFilter]);
 
   useEffect(() => {
     fetchList();
@@ -80,6 +118,28 @@ export default function Articles() {
     });
   };
 
+  const onToggleFeatured = async (record, checked) => {
+    setTogglingFeatured((s) => ({ ...s, [record.id]: true }));
+    try {
+      await articlesApi.updateArticle(record.id, { featured: checked });
+      if ((featuredFilter === 'true' && !checked) || (featuredFilter === 'false' && checked)) {
+        setRows((prev) => prev.filter((r) => r.id !== record.id));
+        setTotal((t) => Math.max(0, t - 1));
+      } else {
+        setRows((prev) => prev.map((r) => (r.id === record.id ? { ...r, featured: checked } : r)));
+      }
+      message.success(checked ? 'Marked as featured' : 'Removed from featured');
+    } catch (e) {
+      message.error(e?.message || 'Update failed');
+    } finally {
+      setTogglingFeatured((s) => {
+        const next = { ...s };
+        delete next[record.id];
+        return next;
+      });
+    }
+  };
+
   const columns = [
     {
       title: 'Thumb',
@@ -105,6 +165,19 @@ export default function Articles() {
         >
           {text}
         </Link>
+      ),
+    },
+    {
+      title: 'Featured',
+      dataIndex: 'featured',
+      width: 88,
+      render: (v, record) => (
+        <Switch
+          checked={Boolean(v)}
+          loading={Boolean(togglingFeatured[record.id])}
+          onClick={(_, e) => e.stopPropagation()}
+          onChange={(checked) => onToggleFeatured(record, checked)}
+        />
       ),
     },
     {
@@ -159,6 +232,37 @@ export default function Articles() {
           </Space>
         </Space>
 
+        <Space wrap>
+          <Input.Search
+            allowClear
+            placeholder="Search by title, subtitle, or slug…"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onSearch={(v) => setKeyword(v)}
+            style={{ width: 320 }}
+          />
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder="All categories"
+            style={{ width: 200 }}
+            value={categoryFilter || undefined}
+            onChange={(v) => setCategoryFilter(v || '')}
+            options={categoryOptions}
+          />
+          <Select
+            style={{ width: 150 }}
+            value={featuredFilter}
+            onChange={(v) => setFeaturedFilter(v)}
+            options={[
+              { value: '', label: 'All featured' },
+              { value: 'true', label: 'Featured only' },
+              { value: 'false', label: 'Not featured' },
+            ]}
+          />
+        </Space>
+
         <Table
           size="small"
           rowKey="id"
@@ -170,31 +274,13 @@ export default function Articles() {
             selectedRowKeys,
             onChange: (keys) => setSelectedRowKeys(keys),
           }}
-          onChange={(pagination, _filters, sorter) => {
-            if (sorter && sorter.field === 'id') {
-              if (sorter.order === 'ascend') {
-                setOrderBy('id');
-                setOrderDir('ASC');
-              } else if (sorter.order === 'descend') {
-                setOrderBy('id');
-                setOrderDir('DESC');
-              } else {
-                setOrderBy('id');
-                setOrderDir((prev) => (prev === 'DESC' ? 'ASC' : 'DESC'));
-              }
-              setPage(1);
-            }
-          }}
+          onChange={createTableChangeHandler({ setPage, setLimit, setOrderBy, setOrderDir })}
           pagination={{
             current: page,
             pageSize: limit,
             total,
             showSizeChanger: true,
             pageSizeOptions: ['10', '20', '50'],
-            onChange: (p, ps) => {
-              setPage(p);
-              setLimit(ps);
-            },
           }}
         />
       </Space>

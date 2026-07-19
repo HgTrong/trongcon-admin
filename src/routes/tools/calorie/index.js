@@ -205,7 +205,7 @@ export default function CalorieCalculator() {
         </Form>
 
         {result && (
-          <Card type="inner" style={{ background: '#fafafa', textAlign: 'center' }}>
+          <Card type="inner" className="trongcon-tool-result" style={{ textAlign: 'center' }}>
             <Text type="secondary">YOUR DAILY CALORIE NEEDS</Text>
             <Title level={1} style={{ margin: '8px 0', color: '#1677ff' }}>
               {num(result.daily_calories)}

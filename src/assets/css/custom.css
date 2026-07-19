@@ -1,7 +1,20 @@
+:root {
+  --tc-red: #da1f27;
+  --tc-red-hover: #e8353d;
+  --tc-red-soft: rgba(218, 31, 39, 0.15);
+  --tc-black: #0a0a0a;
+  --tc-surface: #141414;
+  --tc-surface-2: #1a1a1a;
+  --tc-border: rgba(255, 255, 255, 0.08);
+  --tc-text-muted: rgba(255, 255, 255, 0.55);
+}
+
 body {
   margin: 0;
   font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
+  background: var(--tc-black);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 #root {
@@ -10,47 +23,321 @@ body {
 
 .ant-layout {
   height: 100%;
+  background: var(--tc-black);
 }
 
-.logo {
-  padding: 16px;
-  margin: 0;
-}
-
-.logo img {
-  display: block;
-  margin: 0 auto;
-}
-
-.site-layout .site-layout-background {
-  background: #fff;
-}
-
-.site-header-background {
-  background: #fff;
-  line-height: 64px;
+/* ── Sidebar ── */
+.trongcon-admin-sider.ant-layout-sider {
+  background: #0d0d0d !important;
+  border-right: 1px solid var(--tc-border);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
 }
 
 .trongcon-admin-sider .ant-layout-sider-children {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: #0d0d0d;
 }
 
-.trongcon-admin-menu.ant-menu-light .ant-menu-item-selected {
-  background-color: rgba(218, 31, 39, 0.1) !important;
-  border-left: 4px solid #da1f27;
+.trongcon-admin-sider .ant-layout-sider-trigger {
+  border-top: 1px solid var(--tc-border);
+  color: var(--tc-text-muted);
+}
+
+.trongcon-admin-sider .ant-layout-sider-trigger:hover {
+  color: var(--tc-red);
+  background: var(--tc-surface-2) !important;
+}
+
+.logo {
+  padding: 20px 16px 12px;
+  margin: 0;
+  border-bottom: 1px solid var(--tc-border);
+  background: linear-gradient(180deg, rgba(218, 31, 39, 0.06) 0%, transparent 100%);
+}
+
+.logo img {
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 12px rgba(218, 31, 39, 0.25));
+}
+
+/* ── Menu ── */
+.trongcon-admin-menu.ant-menu-dark {
+  background: transparent;
+}
+
+.trongcon-admin-menu.ant-menu-dark .ant-menu-item,
+.trongcon-admin-menu.ant-menu-dark .ant-menu-submenu-title {
+  margin-inline: 0 !important;
+  width: 100% !important;
+  border-radius: 0 !important;
+}
+
+.trongcon-admin-menu.ant-menu-dark .ant-menu-item-selected {
+  background: var(--tc-red-soft) !important;
+  border-left: 3px solid var(--tc-red);
   margin-left: 0 !important;
   width: 100% !important;
 }
 
-.trongcon-admin-menu.ant-menu-light .ant-menu-item-selected .ant-menu-title-content,
-.trongcon-admin-menu.ant-menu-light .ant-menu-item-selected .anticon {
-  color: #da1f27 !important;
+.trongcon-admin-menu.ant-menu-dark .ant-menu-item-selected .ant-menu-title-content,
+.trongcon-admin-menu.ant-menu-dark .ant-menu-item-selected .anticon {
+  color: var(--tc-red) !important;
 }
 
-.trongcon-admin-menu .ant-menu-item {
-  margin-inline: 0 !important;
-  width: 100% !important;
-  border-radius: 0 !important;
+.trongcon-admin-menu.ant-menu-dark .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: var(--tc-red) !important;
+}
+
+.trongcon-admin-menu.ant-menu-dark .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon {
+  color: var(--tc-red) !important;
+}
+
+/* ── Header ── */
+.site-header-background.ant-layout-header {
+  background: #111111 !important;
+  border-bottom: 1px solid var(--tc-border);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  line-height: 64px;
+  padding-inline: 20px !important;
+}
+
+.site-header-background::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--tc-red), transparent);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.trongcon-header-search .ant-input-affix-wrapper {
+  background: var(--tc-surface-2);
+  border-color: var(--tc-border);
+  border-radius: 20px;
+  width: 240px;
+}
+
+.trongcon-header-search .ant-input-affix-wrapper:hover,
+.trongcon-header-search .ant-input-affix-wrapper-focused {
+  border-color: rgba(218, 31, 39, 0.5);
+  box-shadow: 0 0 0 2px rgba(218, 31, 39, 0.12);
+}
+
+.trongcon-header-search .ant-input-prefix {
+  color: var(--tc-red);
+}
+
+.trongcon-header-icon-btn.ant-btn {
+  background: var(--tc-surface-2);
+  border: 1px solid var(--tc-border);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.trongcon-header-icon-btn.ant-btn:hover {
+  border-color: rgba(218, 31, 39, 0.45);
+  color: var(--tc-red) !important;
+  background: var(--tc-red-soft) !important;
+}
+
+.trongcon-header-menu-btn.ant-btn {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.trongcon-header-menu-btn.ant-btn:hover {
+  color: var(--tc-red) !important;
+}
+
+/* ── Main content ── */
+.site-layout {
+  background: var(--tc-black);
+}
+
+.site-layout .site-layout-background {
+  background: transparent;
+  min-height: 480px;
+}
+
+.trongcon-content-wrap {
+  padding: 4px 4px 8px;
+}
+
+.trongcon-page-footer.ant-layout-footer {
+  background: #0d0d0d;
+  border-top: 1px solid var(--tc-border);
+  color: var(--tc-text-muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 14px 24px;
+}
+
+.trongcon-page-footer strong {
+  color: var(--tc-red);
+  font-weight: 600;
+}
+
+/* ── Cards & tables ── */
+.ant-card {
+  border: 1px solid var(--tc-border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ant-card:hover {
+  border-color: rgba(218, 31, 39, 0.25);
+}
+
+.ant-table-wrapper .ant-table {
+  border: 1px solid var(--tc-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--tc-text-muted) !important;
+}
+
+.ant-pagination .ant-pagination-item-active {
+  border-color: var(--tc-red);
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: var(--tc-red);
+}
+
+/* ── Dashboard ── */
+.trongcon-dashboard-hero {
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, rgba(218, 31, 39, 0.12) 0%, rgba(20, 20, 20, 0.9) 48%, #141414 100%);
+  border: 1px solid rgba(218, 31, 39, 0.2);
+  border-radius: 8px;
+}
+
+.trongcon-dashboard-hero h4.ant-typography {
+  margin-bottom: 4px !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+
+.trongcon-stat-card {
+  height: 100%;
+  border: 1px solid var(--tc-border);
+  background: linear-gradient(160deg, #1a1a1a 0%, #141414 100%);
+}
+
+.trongcon-stat-card:hover {
+  border-color: rgba(218, 31, 39, 0.45);
+  box-shadow: 0 8px 28px rgba(218, 31, 39, 0.12);
+  transform: translateY(-2px);
+}
+
+.trongcon-stat-card .ant-statistic-title {
+  color: var(--tc-text-muted);
+  font-size: 13px;
+}
+
+.trongcon-stat-card .ant-statistic-content {
+  color: #fff;
+}
+
+.trongcon-stat-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  border-radius: 6px;
+  background: var(--tc-red-soft);
+  color: var(--tc-red);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+/* ── Drawer (mobile) ── */
+.trongcon-admin-drawer .ant-drawer-body {
+  padding: 0;
+  background: #0d0d0d;
+}
+
+.trongcon-admin-drawer .ant-drawer-header {
+  display: none;
+}
+
+/* ── Tools highlight cards ── */
+.trongcon-tool-result {
+  background: var(--tc-surface-2) !important;
+  border-color: var(--tc-border) !important;
+}
+
+.trongcon-tool-highlight {
+  background: rgba(218, 31, 39, 0.1) !important;
+  border-color: rgba(218, 31, 39, 0.35) !important;
+}
+
+/* ── Scrollbar ── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--tc-red);
+}
+
+/* ReactQuill — dark theme */
+.trongcon-quill-editor .ql-toolbar.ql-snow {
+  background: #1a1a1a;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.trongcon-quill-editor .ql-container.ql-snow {
+  background: #141414;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+  min-height: var(--quill-min-height, 220px);
+}
+
+.trongcon-quill-editor .ql-editor {
+  min-height: var(--quill-min-height, 220px);
+}
+
+.trongcon-quill-editor .ql-editor.ql-blank::before {
+  color: rgba(255, 255, 255, 0.35);
+  font-style: normal;
+}
+
+.trongcon-quill-editor .ql-snow .ql-stroke {
+  stroke: rgba(255, 255, 255, 0.65);
+}
+
+.trongcon-quill-editor .ql-snow .ql-fill {
+  fill: rgba(255, 255, 255, 0.65);
+}
+
+.trongcon-quill-editor .ql-snow .ql-picker {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.trongcon-quill-editor .ql-snow .ql-picker-options {
+  background: #1a1a1a;
+  border-color: rgba(255, 255, 255, 0.12);
 }

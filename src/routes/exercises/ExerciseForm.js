@@ -12,22 +12,12 @@ import {
   message,
 } from 'antd';
 import { DeleteOutlined, InboxOutlined, PlusOutlined } from '@ant-design/icons';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import RichTextEditor from '../../components/RichTextEditor';
+import { normalizeRichContent } from '../../utils/richText';
 import * as exercisesApi from '../../api/exercises';
 import * as equipmentsApi from '../../api/equipments';
 import * as musclesApi from '../../api/muscles';
 import * as uploadApi from '../../api/upload';
-
-const quillModules = {
-  toolbar: [
-    [{ header: [2, 3, false] }],
-    ['bold', 'italic', 'underline'],
-    [{ list: 'ordered' }, { list: 'bullet' }],
-    ['link'],
-    ['clean'],
-  ],
-};
 
 function MediaUrlField({ label, name, form, accept = 'image/*' }) {
   const upload = async (file) => {
@@ -95,11 +85,11 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
         force: record.force,
         grips: record.grips,
         mechanic: record.mechanic,
-        demo_gif_1: record.demo_gif_1 || '',
-        demo_gif_2: record.demo_gif_2 || '',
+        demo_video_1: record.demo_video_1 || '',
+        demo_video_2: record.demo_video_2 || '',
         video_url: record.video_url || '',
         thumbnail: record.thumbnail || '',
-        content: record.content || '',
+        content: normalizeRichContent(record.content || ''),
         status: record.status || 'active',
         equipment_id: record.equipment_id || undefined,
         primary_muscle_ids: record.primary_muscle_ids || [],
@@ -130,8 +120,8 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
     force: values.force,
     grips: values.grips,
     mechanic: values.mechanic,
-    demo_gif_1: values.demo_gif_1 || '',
-    demo_gif_2: values.demo_gif_2 || '',
+    demo_video_1: values.demo_video_1 || '',
+    demo_video_2: values.demo_video_2 || '',
     video_url: values.video_url || '',
     thumbnail: values.thumbnail || '',
     content: values.content || '',
@@ -247,8 +237,18 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
       forceRender: true,
       children: (
         <>
-          <MediaUrlField label="Demo GIF 1" name="demo_gif_1" form={form} accept="image/gif,image/*" />
-          <MediaUrlField label="Demo GIF 2" name="demo_gif_2" form={form} accept="image/gif,image/*" />
+          <MediaUrlField
+            label="Demo video 1 (MP4)"
+            name="demo_video_1"
+            form={form}
+            accept="video/mp4,video/webm,video/*,image/gif,image/*"
+          />
+          <MediaUrlField
+            label="Demo video 2 (MP4)"
+            name="demo_video_2"
+            form={form}
+            accept="video/mp4,video/webm,video/*,image/gif,image/*"
+          />
           <Form.Item label="Video URL (YouTube / embed)" name="video_url">
             <Input placeholder="https://www.youtube.com/watch?v=..." />
           </Form.Item>
@@ -315,7 +315,7 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
       forceRender: true,
       children: (
         <Form.Item name="content" style={{ marginBottom: 0 }}>
-          <ReactQuill theme="snow" modules={quillModules} style={{ minHeight: 220 }} placeholder="Setup, performing, tips..." />
+          <RichTextEditor minHeight={280} placeholder="Setup, performing, tips..." />
         </Form.Item>
       ),
     },

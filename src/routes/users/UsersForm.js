@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button, Col, Form, Grid, Input, Modal, Radio, Row, Select, message } from 'antd';
+import { Avatar, Button, Col, Form, Grid, Input, Modal, Radio, Row, Select, Upload, message } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import * as usersApi from '../../api/users';
 
 const formLayout = {
@@ -22,6 +23,8 @@ const LANGUAGE_OPTS = [
 export default function UsersForm({ open, record, onClose, onSaved }) {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const screens = Grid.useBreakpoint();
   const isEdit = Boolean(record?.id);
 
@@ -37,6 +40,7 @@ export default function UsersForm({ open, record, onClose, onSaved }) {
   useEffect(() => {
     if (!open) return;
     if (record?.id) {
+      setAvatarUrl(record.profile_picture || '');
       form.setFieldsValue({
         email: record.email,
         name: record.name,
@@ -47,6 +51,7 @@ export default function UsersForm({ open, record, onClose, onSaved }) {
         account_type: record.account_type || 'free',
       });
     } else {
+      setAvatarUrl('');
       form.resetFields();
       form.setFieldsValue({
         language: 'en',
@@ -54,6 +59,26 @@ export default function UsersForm({ open, record, onClose, onSaved }) {
       });
     }
   }, [open, record, form]);
+
+  const uploadAvatar = async (file) => {
+    if (!record?.id) {
+      message.warning('Save the user first, then upload a photo.');
+      return false;
+    }
+    setUploadingAvatar(true);
+    try {
+      const res = await usersApi.uploadUserAvatar(record.id, file);
+      const url = res?.user?.profile_picture || '';
+      setAvatarUrl(url);
+      message.success('Photo updated');
+      onSaved?.();
+    } catch (e) {
+      message.error(e?.message || 'Upload failed');
+    } finally {
+      setUploadingAvatar(false);
+    }
+    return false;
+  };
 
   const handleSubmit = async (values) => {
     setLoading(true);
@@ -67,6 +92,7 @@ export default function UsersForm({ open, record, onClose, onSaved }) {
           gender: values.gender || '',
           language: values.language || '',
           account_type: values.account_type || '',
+          profile_picture: avatarUrl || '',
         });
         message.success('User updated');
       } else {
@@ -93,8 +119,15 @@ export default function UsersForm({ open, record, onClose, onSaved }) {
 
   const handleCancel = () => {
     form.resetFields();
+    setAvatarUrl('');
     onClose?.();
   };
+
+  const initials = [record?.first_name, record?.last_name]
+    .filter(Boolean)
+    .map((s) => s[0])
+    .join('')
+    .toUpperCase() || (record?.email?.[0] || '?').toUpperCase();
 
   return (
     <Modal
@@ -122,6 +155,26 @@ export default function UsersForm({ open, record, onClose, onSaved }) {
         onFinish={handleSubmit}
         style={{ marginTop: 8 }}
       >
+        {isEdit ? (
+          <Form.Item label="Photo" wrapperCol={{ span: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <Avatar src={avatarUrl || undefined} size={72}>
+                {!avatarUrl ? initials : null}
+              </Avatar>
+              <Upload
+                showUploadList={false}
+                accept="image/*"
+                beforeUpload={uploadAvatar}
+                disabled={uploadingAvatar}
+              >
+                <Button icon={<PlusOutlined />} loading={uploadingAvatar}>
+                  {avatarUrl ? 'Change photo' : 'Upload photo'}
+                </Button>
+              </Upload>
+            </div>
+          </Form.Item>
+        ) : null}
+
         <Row gutter={[16, 0]}>
           <Col xs={24} md={12}>
             <Form.Item

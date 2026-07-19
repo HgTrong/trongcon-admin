@@ -6,7 +6,7 @@ function errMessage(e) {
   return e?.message || 'Upload failed';
 }
 
-/** folder: categories | articles | videos | common */
+/** folder: categories | articles | videos | exercises | routines | workouts | common */
 export async function uploadFile(file, folder = 'common') {
   try {
     const form = new FormData();

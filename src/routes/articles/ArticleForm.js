@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Form, Grid, Image, Input, Modal, Select, Space, Tabs, Typography, Upload, message } from 'antd';
+import { Button, Form, Grid, Image, Input, Modal, Select, Space, Switch, Tabs, Typography, Upload, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -104,6 +104,7 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
             content: full.content || '',
             user_id: full.user_id,
             category_id: full.category_id,
+            featured: Boolean(full.featured),
           });
         } catch (e) {
           message.error(e?.message || 'Failed to load article');
@@ -118,6 +119,7 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
           content: '',
           thumbnail: '',
           video: '',
+          featured: false,
         });
       }
     })();
@@ -148,6 +150,7 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
         content: values.content || '',
         user_id: values.user_id,
         category_id: values.category_id,
+        featured: Boolean(values.featured),
       };
       if (isEdit) {
         await articlesApi.updateArticle(record.id, body);
@@ -194,6 +197,14 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
       </Form.Item>
       <Form.Item label="User" name="user_id" rules={[{ required: true, message: 'Required' }]}>
         <Select showSearch optionFilterProp="label" placeholder="Select user" options={userOptions} />
+      </Form.Item>
+      <Form.Item
+        label="Featured on homepage slider"
+        name="featured"
+        valuePropName="checked"
+        tooltip="Show this article in the featured slider on the articles page"
+      >
+        <Switch />
       </Form.Item>
       <Form.Item label="Image">
         <Space direction="vertical" size="small" style={{ width: '100%' }}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Collapse, Descriptions, Drawer, Space, Table, Tag, Typography } from 'antd';
+import { Button, Collapse, Descriptions, Drawer, Image, Space, Table, Tag, Typography } from 'antd';
 import { CopyOutlined, EditOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 
@@ -52,9 +52,16 @@ export default function RoutineDetailDrawer({ open, record, loading, onClose, on
         <Text type="secondary">No data</Text>
       ) : (
         <Space direction="vertical" size="large" style={{ width: '100%' }}>
+          {record.image_url ? (
+            <Image
+              src={record.image_url}
+              alt={record.title}
+              style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 8 }}
+            />
+          ) : null}
           <Descriptions column={1} size="small" bordered>
             <Descriptions.Item label="ID">{record.id}</Descriptions.Item>
-            <Descriptions.Item label="User">{record.user_email || record.user_id || '—'}</Descriptions.Item>
+            <Descriptions.Item label="Posted by">{record.user_email || record.user_id || '—'}</Descriptions.Item>
             <Descriptions.Item label="Difficulty">
               <Tag color={DIFFICULTY_COLORS[record.difficulty] || 'default'}>{cap(record.difficulty)}</Tag>
             </Descriptions.Item>

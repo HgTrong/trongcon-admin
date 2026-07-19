@@ -41,11 +41,13 @@ export default function AppLayout({ children }) {
       <Layout className="site-layout">
         <AppHeader onOpenDrawer={() => setDrawerOpen(true)} />
         <Content style={{ margin: '16px 16px', overflow: 'auto' }}>
-          <div className="site-layout-background" style={{ minHeight: 480 }}>
+          <div className="site-layout-background trongcon-content-wrap">
             {children}
           </div>
         </Content>
-        <Footer style={{ textAlign: 'center' }}>TrongCon Admin</Footer>
+        <Footer className="trongcon-page-footer">
+          <strong>TrongCon</strong> Admin · Performance Systems
+        </Footer>
       </Layout>
     </Layout>
     <AppDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} />

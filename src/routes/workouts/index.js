@@ -3,6 +3,7 @@ import { Button, Card, Input, Modal, Select, Space, Table, Tag, Typography, mess
 import { CopyOutlined, DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as workoutsApi from '../../api/workouts';
+import { createTableChangeHandler } from '../../utils/tablePagination';
 import WorkoutForm from './WorkoutForm';
 import WorkoutDetailDrawer from './WorkoutDetailDrawer';
 
@@ -15,6 +16,19 @@ const DIFFICULTY_OPTIONS = [
   { value: 'intermediate', label: 'Intermediate' },
   { value: 'advanced', label: 'Advanced' },
 ];
+
+const GOAL_OPTIONS = [
+  { value: '', label: 'All goals' },
+  { value: 'gain_muscle', label: 'Gain muscle' },
+  { value: 'gain_strength', label: 'Gain strength' },
+  { value: 'lose_weight', label: 'Lose weight' },
+];
+
+const GOAL_LABELS = {
+  gain_muscle: 'Gain muscle',
+  gain_strength: 'Gain strength',
+  lose_weight: 'Lose weight',
+};
 
 function dateFmt(v) {
   return v ? dayjs(v).format('DD/MM/YYYY HH:mm') : '—';
@@ -33,6 +47,7 @@ export default function Workouts() {
   const [limit, setLimit] = useState(20);
   const [q, setQ] = useState('');
   const [difficulty, setDifficulty] = useState('');
+  const [goal, setGoal] = useState('');
   const [orderBy, setOrderBy] = useState('id');
   const [orderDir, setOrderDir] = useState('DESC');
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -50,6 +65,7 @@ export default function Workouts() {
         limit,
         q,
         difficulty,
+        goal,
         order_by: orderBy,
         order_dir: orderDir,
       });
@@ -62,7 +78,7 @@ export default function Workouts() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, q, difficulty, orderBy, orderDir]);
+  }, [page, limit, q, difficulty, goal, orderBy, orderDir]);
 
   useEffect(() => {
     fetchList();
@@ -157,6 +173,19 @@ export default function Workouts() {
       width: 120,
       render: (v) => <Tag color={DIFFICULTY_COLORS[v] || 'default'}>{cap(v)}</Tag>,
     },
+    {
+      title: 'Goal',
+      dataIndex: 'goal',
+      width: 130,
+      render: (v) => GOAL_LABELS[v] || cap(v?.replace(/_/g, ' ')),
+    },
+    {
+      title: 'Posted by',
+      dataIndex: 'user_email',
+      width: 160,
+      ellipsis: true,
+      render: (v, record) => v || (record.user_id ? `#${record.user_id}` : '—'),
+    },
     { title: 'Exercises', dataIndex: 'exercise_count', width: 90 },
     { title: 'Sets', dataIndex: 'total_sets', width: 70 },
     { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
@@ -208,6 +237,15 @@ export default function Workouts() {
               }}
               options={DIFFICULTY_OPTIONS}
             />
+            <Select
+              style={{ width: 160 }}
+              value={goal}
+              onChange={(value) => {
+                setPage(1);
+                setGoal(value);
+              }}
+              options={GOAL_OPTIONS}
+            />
             <Button icon={<ReloadOutlined />} onClick={fetchList}>
               Refresh
             </Button>
@@ -228,23 +266,13 @@ export default function Workouts() {
           dataSource={rows}
           scroll={{ x: 900 }}
           rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }}
-          onChange={(_pagination, _filters, sorter) => {
-            if (sorter?.field === 'id') {
-              setOrderBy('id');
-              setOrderDir(sorter.order === 'ascend' ? 'ASC' : 'DESC');
-              setPage(1);
-            }
-          }}
+          onChange={createTableChangeHandler({ setPage, setLimit, setOrderBy, setOrderDir, simpleSort: true })}
           pagination={{
             current: page,
             pageSize: limit,
             total,
             showSizeChanger: true,
             pageSizeOptions: ['10', '20', '50', '100'],
-            onChange: (p, ps) => {
-              setPage(p);
-              setLimit(ps);
-            },
           }}
         />
       </Space>

@@ -3,7 +3,7 @@ import { api } from '../utils/api';
 function errMessage(e) {
   const d = e?.response?.data;
   if (d && typeof d.error === 'string') return d.error;
-  return e?.message || 'Lỗi không xác định';
+  return e?.message || 'Request failed';
 }
 
 export async function listUsers({ page = 1, limit = 10, order_by = 'id', order_dir = 'DESC' } = {}) {
@@ -36,6 +36,19 @@ export async function createUser(payload) {
 export async function updateUser(id, payload) {
   try {
     const { data } = await api.put(`/admin/users/${id}`, payload);
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function uploadUserAvatar(id, file) {
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const { data } = await api.put(`/admin/users/${id}/avatar`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return data;
   } catch (e) {
     throw new Error(errMessage(e));

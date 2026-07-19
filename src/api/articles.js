@@ -6,9 +6,13 @@ function errMessage(e) {
   return e?.message || 'Request failed';
 }
 
-export async function listArticles({ page = 1, limit = 20, order_by = 'id', order_dir = 'DESC' } = {}) {
+export async function listArticles({ page = 1, limit = 20, order_by = 'id', order_dir = 'DESC', q = '', featured, category_id } = {}) {
   try {
-    const { data } = await api.get('/admin/articles', { params: { page, limit, order_by, order_dir } });
+    const params = { page, limit, order_by, order_dir };
+    if (q) params.q = q;
+    if (featured === true || featured === false) params.featured = featured;
+    if (category_id) params.category_id = category_id;
+    const { data } = await api.get('/admin/articles', { params });
     return data;
   } catch (e) {
     throw new Error(errMessage(e));
