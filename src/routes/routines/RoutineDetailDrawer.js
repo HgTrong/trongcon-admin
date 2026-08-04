@@ -101,8 +101,8 @@ export default function RoutineDetailDrawer({ open, record, loading, onClose, on
           />
 
           <Space size="large" wrap>
-            <Text>Workouts: {record.workout_count ?? items.length}</Text>
-            <Text>Exercises: {record.exercise_count ?? 0}</Text>
+            <Text>Buổi tập: {record.workout_count ?? items.length}</Text>
+            <Text>Bài tập: {record.exercise_count ?? 0}</Text>
             <Text strong>Total sets: {record.total_sets ?? 0}</Text>
           </Space>
         </Space>

@@ -72,7 +72,7 @@ export default function Workouts() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load workouts');
+      message.error(e?.message || 'Không tải được workouts');
       setRows([]);
       setTotal(0);
     } finally {
@@ -92,7 +92,7 @@ export default function Workouts() {
       const detail = await workoutsApi.getWorkout(record.id);
       setDetailRecord(detail);
     } catch (e) {
-      message.error(e?.message || 'Failed to load detail');
+      message.error(e?.message || 'Không tải được detail');
     } finally {
       setDetailLoading(false);
     }
@@ -105,7 +105,7 @@ export default function Workouts() {
       setFormOpen(true);
       setDetailOpen(false);
     } catch (e) {
-      message.error(e?.message || 'Failed to load detail');
+      message.error(e?.message || 'Không tải được detail');
     }
   };
 
@@ -134,17 +134,17 @@ export default function Workouts() {
     Modal.confirm({
       title: 'Delete selected workouts?',
       content: `Selected: ${selectedRowKeys.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(selectedRowKeys.map((id) => workoutsApi.deleteWorkout(id)));
           setSelectedRowKeys([]);
-          message.success('Deleted');
+          message.success('Đã xóa');
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -152,7 +152,7 @@ export default function Workouts() {
 
   const columns = [
     {
-      title: 'Title',
+      title: 'Tiêu đề',
       dataIndex: 'title',
       ellipsis: true,
       render: (text, record) => (
@@ -168,7 +168,7 @@ export default function Workouts() {
       ),
     },
     {
-      title: 'Difficulty',
+      title: 'Độ khó',
       dataIndex: 'difficulty',
       width: 120,
       render: (v) => <Tag color={DIFFICULTY_COLORS[v] || 'default'}>{cap(v)}</Tag>,
@@ -186,11 +186,11 @@ export default function Workouts() {
       ellipsis: true,
       render: (v, record) => v || (record.user_id ? `#${record.user_id}` : '—'),
     },
-    { title: 'Exercises', dataIndex: 'exercise_count', width: 90 },
+    { title: 'Bài tập', dataIndex: 'exercise_count', width: 90 },
     { title: 'Sets', dataIndex: 'total_sets', width: 70 },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
-      title: 'Actions',
+      title: 'Thao tác',
       key: 'actions',
       width: 120,
       fixed: 'right',
@@ -216,7 +216,7 @@ export default function Workouts() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Workouts
+            Buổi tập
           </Title>
           <Space wrap>
             <Input.Search

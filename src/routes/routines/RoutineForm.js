@@ -42,7 +42,7 @@ export default function RoutineForm({ open, record, onClose, onSaved }) {
           }))
         );
       } catch (e) {
-        message.error(e?.message || 'Failed to load options');
+        message.error(e?.message || 'Không tải được options');
       }
     })();
   }, [open]);
@@ -116,7 +116,7 @@ export default function RoutineForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }
@@ -196,7 +196,7 @@ export default function RoutineForm({ open, record, onClose, onSaved }) {
           </Form.Item>
         </Space>
 
-        <Text strong>Workouts in routine</Text>
+        <Text strong>Buổi tập in routine</Text>
         <Form.List name="items">
           {(fields, { add, remove }) => (
             <>
@@ -223,7 +223,7 @@ export default function RoutineForm({ open, record, onClose, onSaved }) {
         </Form.List>
 
         <Text type="secondary" style={{ display: 'block', marginTop: 12 }}>
-          Workouts: {workoutCount}
+          Buổi tập: {workoutCount}
         </Text>
       </Form>
     </Modal>

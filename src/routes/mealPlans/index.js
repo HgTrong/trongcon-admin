@@ -63,7 +63,7 @@ export default function MealPlans() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load meal plans');
+      message.error(e?.message || 'Không tải được meal plans');
       setRows([]);
       setTotal(0);
     } finally {
@@ -82,7 +82,7 @@ export default function MealPlans() {
       setDetailRecord(detail);
       return detail;
     } catch (e) {
-      message.error(e?.message || 'Failed to load detail');
+      message.error(e?.message || 'Không tải được detail');
       setDetailRecord(null);
       return null;
     } finally {
@@ -102,7 +102,7 @@ export default function MealPlans() {
       setFormOpen(true);
       setDetailOpen(false);
     } catch (e) {
-      message.error(e?.message || 'Failed to load detail');
+      message.error(e?.message || 'Không tải được detail');
     }
   };
 
@@ -140,17 +140,17 @@ export default function MealPlans() {
     Modal.confirm({
       title: 'Delete selected meal plans?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => mealPlansApi.deleteMealPlan(id)));
           setSelectedRowKeys([]);
-          message.success('Deleted');
+          message.success('Đã xóa');
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -158,7 +158,7 @@ export default function MealPlans() {
 
   const columns = [
     {
-      title: 'Title',
+      title: 'Tiêu đề',
       dataIndex: 'title',
       ellipsis: true,
       render: (text, record) => (
@@ -176,7 +176,7 @@ export default function MealPlans() {
     },
     { title: 'Posted by', dataIndex: 'user_email', width: 220, ellipsis: true, render: (v) => v || '—' },
     {
-      title: 'Public',
+      title: 'Công khai',
       dataIndex: 'is_public',
       width: 90,
       render: (v) => <Tag color={v ? 'green' : 'default'}>{v ? 'Public' : 'Private'}</Tag>,
@@ -186,9 +186,9 @@ export default function MealPlans() {
     { title: 'C', dataIndex: 'total_carb', width: 80, render: (v) => num(v) },
     { title: 'F', dataIndex: 'total_fat', width: 80, render: (v) => num(v) },
     { title: 'Kcal', dataIndex: 'total_calories', width: 90, render: (v) => num(v) },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
-      title: 'Actions',
+      title: 'Thao tác',
       key: 'actions',
       width: 120,
       fixed: 'right',
@@ -215,7 +215,7 @@ export default function MealPlans() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Meal plans
+            Thực đơn
           </Title>
           <Space wrap>
             <Input.Search
@@ -260,7 +260,7 @@ export default function MealPlans() {
               Refresh
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              New plan
+              Thêm gói
             </Button>
             <Button danger icon={<DeleteOutlined />} disabled={selectedRowKeys.length === 0} onClick={onDeleteSelected}>
               Delete

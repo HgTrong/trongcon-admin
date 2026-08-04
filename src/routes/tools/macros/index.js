@@ -6,10 +6,10 @@ import * as toolsApi from '../../../api/tools';
 const { Title, Text, Paragraph } = Typography;
 
 const PRESET_OPTIONS = [
-  { value: 'balanced', label: 'Balanced (40/30/30)' },
-  { value: 'low_carb', label: 'Low Carb (20/40/40)' },
-  { value: 'high_protein', label: 'High Protein (30/40/30)' },
-  { value: 'ketogenic', label: 'Ketogenic (5/25/70)' },
+  { value: 'balanced', label: 'Cân bằng (40/30/30)' },
+  { value: 'low_carb', label: 'Ít tinh bột (20/40/40)' },
+  { value: 'high_protein', label: 'Nhiều đạm (30/40/30)' },
+  { value: 'ketogenic', label: 'Keto (5/25/70)' },
 ];
 
 function grams(v) {
@@ -41,7 +41,7 @@ export default function MacroCalculator() {
       daily_calories: 2000,
       meals_per_day: 3,
     }),
-    []
+    [],
   );
 
   const handleCalculate = async (values) => {
@@ -54,7 +54,7 @@ export default function MacroCalculator() {
       });
       setResult(data);
     } catch (e) {
-      message.error(e?.message || 'Calculation failed');
+      message.error(e?.message || 'Tính toán thất bại');
     } finally {
       setLoading(false);
     }
@@ -79,18 +79,17 @@ export default function MacroCalculator() {
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Title level={3} style={{ marginBottom: 4 }}>
-            Macro Calculator
+            Máy tính macro
           </Title>
           <Paragraph type="secondary" style={{ marginBottom: 0, maxWidth: 720 }}>
-            Split daily calories into carbs, protein and fat by preset ratio. Results show daily totals and per-meal
-            targets.
+            Chia calo ngày thành tinh bột, đạm và chất béo theo tỷ lệ mẫu. Kết quả gồm tổng ngày và mục tiêu mỗi bữa.
           </Paragraph>
         </div>
 
         <Form form={form} layout="vertical" initialValues={initialValues} onFinish={handleCalculate}>
           <Row gutter={[16, 16]}>
             <Col xs={24} lg={8}>
-              <Card title="Macro distribution" size="small" style={{ height: '100%' }}>
+              <Card title="Phân bổ macro" size="small" style={{ height: '100%' }}>
                 <Form.Item name="preset" style={{ marginBottom: 0 }}>
                   <Radio.Group style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {PRESET_OPTIONS.map((opt) => (
@@ -104,24 +103,24 @@ export default function MacroCalculator() {
             </Col>
 
             <Col xs={24} lg={8}>
-              <Card title="Daily calories" size="small" style={{ height: '100%' }}>
-                <Form.Item label="kcal" name="daily_calories" rules={[{ required: true }]}>
+              <Card title="Calo mỗi ngày" size="small" style={{ height: '100%' }}>
+                <Form.Item label="kcal" name="daily_calories" rules={[{ required: true, message: 'Bắt buộc' }]}>
                   <InputNumber min={800} max={10000} style={{ width: '100%' }} />
                 </Form.Item>
-                <Form.Item label="Meals per day" name="meals_per_day" rules={[{ required: true }]}>
+                <Form.Item label="Số bữa/ngày" name="meals_per_day" rules={[{ required: true, message: 'Bắt buộc' }]}>
                   <InputNumber min={1} max={12} style={{ width: '100%' }} />
                 </Form.Item>
                 <Button type="primary" block loading={loading} htmlType="submit" icon={<CalculatorOutlined />}>
-                  Calculate daily needs
+                  Tính nhu cầu ngày
                 </Button>
               </Card>
             </Col>
 
             <Col xs={24} lg={8}>
-              <Card title="Macro breakdown" size="small" style={{ height: '100%' }}>
+              <Card title="Tỷ lệ macro" size="small" style={{ height: '100%' }}>
                 <Space direction="vertical" size="middle" style={{ width: '100%' }}>
                   <div>
-                    <Text type="secondary">Carbs</Text>
+                    <Text type="secondary">Tinh bột (Carb)</Text>
                     <div>
                       <Text strong style={{ fontSize: 18 }}>
                         {displayPct.carb}%
@@ -129,7 +128,7 @@ export default function MacroCalculator() {
                     </div>
                   </div>
                   <div>
-                    <Text type="secondary">Protein</Text>
+                    <Text type="secondary">Đạm (Protein)</Text>
                     <div>
                       <Text strong style={{ fontSize: 18 }}>
                         {displayPct.protein}%
@@ -137,7 +136,7 @@ export default function MacroCalculator() {
                     </div>
                   </div>
                   <div>
-                    <Text type="secondary">Fat</Text>
+                    <Text type="secondary">Chất béo (Fat)</Text>
                     <div>
                       <Text strong style={{ fontSize: 18 }}>
                         {displayPct.fat}%
@@ -154,24 +153,24 @@ export default function MacroCalculator() {
           <>
             <Card size="small" className="trongcon-tool-result">
               <Text type="secondary" style={{ display: 'block', textAlign: 'center', marginBottom: 12 }}>
-                PER MEAL ({result.meals_per_day} meals/day)
+                MỖI BỮA ({result.meals_per_day} bữa/ngày)
               </Text>
               <Row gutter={16}>
                 <Col span={8}>
                   <div style={macroBoxStyle}>
-                    <Text type="secondary">CARBS</Text>
+                    <Text type="secondary">TINH BỘT</Text>
                     <div style={macroValueStyle}>{grams(result.per_meal_carbs_g)}g</div>
                   </div>
                 </Col>
                 <Col span={8}>
                   <div style={macroBoxStyle}>
-                    <Text type="secondary">PROTEIN</Text>
+                    <Text type="secondary">ĐẠM</Text>
                     <div style={macroValueStyle}>{grams(result.per_meal_protein_g)}g</div>
                   </div>
                 </Col>
                 <Col span={8}>
                   <div style={macroBoxStyle}>
-                    <Text type="secondary">FAT</Text>
+                    <Text type="secondary">BÉO</Text>
                     <div style={macroValueStyle}>{grams(result.per_meal_fat_g)}g</div>
                   </div>
                 </Col>
@@ -181,21 +180,21 @@ export default function MacroCalculator() {
             <Card size="small" className="trongcon-tool-highlight">
               <Row gutter={16} align="middle">
                 <Col xs={24} md={8}>
-                  <Text type="secondary">DAILY TOTAL</Text>
+                  <Text type="secondary">TỔNG NGÀY</Text>
                   <div>
-                    <Text strong>Carbs: </Text>
+                    <Text strong>Tinh bột: </Text>
                     <Text style={{ fontSize: 18, color: '#1677ff' }}>{grams(result.daily_carbs_g)}g</Text>
                   </div>
                 </Col>
                 <Col xs={24} md={8}>
                   <div>
-                    <Text strong>Protein: </Text>
+                    <Text strong>Đạm: </Text>
                     <Text style={{ fontSize: 18, color: '#1677ff' }}>{grams(result.daily_protein_g)}g</Text>
                   </div>
                 </Col>
                 <Col xs={24} md={8}>
                   <div>
-                    <Text strong>Fat: </Text>
+                    <Text strong>Béo: </Text>
                     <Text style={{ fontSize: 18, color: '#1677ff' }}>{grams(result.daily_fat_g)}g</Text>
                   </div>
                 </Col>

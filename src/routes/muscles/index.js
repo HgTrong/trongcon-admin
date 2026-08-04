@@ -31,7 +31,7 @@ export default function Muscles() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load muscles');
+      message.error(e?.message || 'Không tải được muscles');
       setRows([]);
       setTotal(0);
     } finally {
@@ -63,17 +63,17 @@ export default function Muscles() {
     Modal.confirm({
       title: 'Delete selected muscles?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => musclesApi.deleteMuscle(id)));
-          message.success('Deleted');
+          message.success('Đã xóa');
           setSelectedRowKeys([]);
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -81,7 +81,7 @@ export default function Muscles() {
 
   const columns = [
     {
-      title: 'Name',
+      title: 'Tên',
       dataIndex: 'name',
       ellipsis: true,
       render: (text, record) => (
@@ -97,9 +97,9 @@ export default function Muscles() {
         </Link>
       ),
     },
-    { title: 'Region', dataIndex: 'region', width: 110 },
+    { title: 'Vùng', dataIndex: 'region', width: 110 },
     { title: 'Slug', dataIndex: 'slug', ellipsis: true, width: 140 },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
       title: 'ID',
       dataIndex: 'id',
@@ -115,14 +115,14 @@ export default function Muscles() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Muscles
+            Nhóm cơ
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>
               Refresh
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              New muscle
+              Thêm nhóm cơ
             </Button>
             <Button
               danger

@@ -111,7 +111,7 @@ export default function UsersForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }

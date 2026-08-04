@@ -79,3 +79,84 @@ export async function deleteTrainer(id) {
     throw new Error(errMessage(e));
   }
 }
+
+export async function getTrainerOpsOverview(id) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/ops-overview`);
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function listTrainerClients(id, { page = 1, limit = 20, status } = {}) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/clients`, { params: { page, limit, status } });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function listTrainerBookings(id, { from, to } = {}) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/bookings`, { params: { from, to } });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function getTrainerContentFunnel(id) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/content-funnel`);
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function getTrainerQuality(id) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/quality`);
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function getTrainerCalendar(id, { from, to } = {}) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/calendar`, { params: { from, to } });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function listTrainerReviews(id, { page = 1, limit = 20 } = {}) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/reviews`, { params: { page, limit } });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function verifyGymCheckIn({ token, branch_id, note } = {}) {
+  try {
+    const { data } = await api.post('/admin/gym-check-ins/verify', { token, branch_id, note });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function listGymCheckIns() {
+  try {
+    const { data } = await api.get('/admin/gym-check-ins');
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}

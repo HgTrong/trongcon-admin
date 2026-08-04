@@ -19,21 +19,21 @@ import * as toolsApi from '../../../api/tools';
 const { Title, Text, Paragraph } = Typography;
 
 const ACTIVITY_OPTIONS = [
-  { value: 'sedentary', label: 'Sedentary (little/no exercise)' },
-  { value: 'light', label: 'Light (light exercise/sports 1-3 days/week)' },
-  { value: 'moderate', label: 'Moderate (moderate exercise/sports 3-5 days/week)' },
-  { value: 'active', label: 'Active (hard exercise/sports 6-7 days a week)' },
-  { value: 'very_active', label: 'Very Active (very hard exercise/sports & physical job)' },
+  { value: 'sedentary', label: 'Ít vận động (ngồi nhiều, ít tập)' },
+  { value: 'light', label: 'Nhẹ (tập/sport 1–3 ngày/tuần)' },
+  { value: 'moderate', label: 'Trung bình (tập 3–5 ngày/tuần)' },
+  { value: 'active', label: 'Năng động (tập nặng 6–7 ngày/tuần)' },
+  { value: 'very_active', label: 'Rất năng động (tập rất nặng + công việc chân tay)' },
 ];
 
 const GOAL_OPTIONS = [
-  { value: 'extreme_weight_loss', label: 'Extreme Weight Loss (1 kg/week)' },
-  { value: 'weight_loss', label: 'Weight Loss (0.5 kg/week)' },
-  { value: 'mild_weight_loss', label: 'Mild Weight Loss (0.25 kg/week)' },
-  { value: 'maintain', label: 'Maintain Weight' },
-  { value: 'mild_weight_gain', label: 'Mild Weight Gain (0.25 kg/week)' },
-  { value: 'weight_gain', label: 'Weight Gain (0.5 kg/week)' },
-  { value: 'extreme_weight_gain', label: 'Extreme Weight Gain (1 kg/week)' },
+  { value: 'extreme_weight_loss', label: 'Giảm cân mạnh (≈1 kg/tuần)' },
+  { value: 'weight_loss', label: 'Giảm cân (≈0.5 kg/tuần)' },
+  { value: 'mild_weight_loss', label: 'Giảm nhẹ (≈0.25 kg/tuần)' },
+  { value: 'maintain', label: 'Duy trì cân nặng' },
+  { value: 'mild_weight_gain', label: 'Tăng nhẹ (≈0.25 kg/tuần)' },
+  { value: 'weight_gain', label: 'Tăng cân (≈0.5 kg/tuần)' },
+  { value: 'extreme_weight_gain', label: 'Tăng mạnh (≈1 kg/tuần)' },
 ];
 
 function num(v) {
@@ -69,7 +69,7 @@ export default function CalorieCalculator() {
       activity_level: 'sedentary',
       goal: 'maintain',
     }),
-    []
+    [],
   );
 
   const buildPayload = (values) => {
@@ -102,7 +102,7 @@ export default function CalorieCalculator() {
       const data = await toolsApi.calculateTDEE(buildPayload(values));
       setResult(data);
     } catch (e) {
-      message.error(e?.message || 'Calculation failed');
+      message.error(e?.message || 'Tính toán thất bại');
     } finally {
       setLoading(false);
     }
@@ -113,53 +113,53 @@ export default function CalorieCalculator() {
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Title level={3} style={{ marginBottom: 4 }}>
-            Calorie Calculator
+            Máy tính calo
           </Title>
           <Paragraph type="secondary" style={{ marginBottom: 0, maxWidth: 720 }}>
-            Calculate daily calorie needs from gender, body metrics, activity level and goal. Uses the
-            Harris-Benedict (revised) equation for BMR, then applies activity factor and goal adjustment.
+            Ước lượng nhu cầu calo mỗi ngày theo giới tính, số đo cơ thể, mức độ hoạt động và mục tiêu. Dùng công thức
+            Harris–Benedict (hiệu chỉnh) cho BMR, rồi nhân hệ số hoạt động và điều chỉnh theo mục tiêu.
           </Paragraph>
         </div>
 
         <Form form={form} layout="vertical" initialValues={initialValues} onFinish={handleCalculate}>
           <Row gutter={[24, 8]}>
             <Col xs={24} md={12}>
-              <Form.Item label="Gender" name="gender">
+              <Form.Item label="Giới tính" name="gender">
                 <Segmented
                   block
                   options={[
-                    { label: 'Male', value: 'male' },
-                    { label: 'Female', value: 'female' },
+                    { label: 'Nam', value: 'male' },
+                    { label: 'Nữ', value: 'female' },
                   ]}
                 />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item label="Units" name="units">
+              <Form.Item label="Đơn vị" name="units">
                 <Segmented
                   block
                   options={[
-                    { label: 'Metric (cm, kg)', value: 'metric' },
-                    { label: 'Imperial (ft/in, lbs)', value: 'imperial' },
+                    { label: 'Mét (cm, kg)', value: 'metric' },
+                    { label: 'Anh (ft/in, lbs)', value: 'imperial' },
                   ]}
                 />
               </Form.Item>
             </Col>
           </Row>
 
-          <Form.Item label="Age (13–99)" name="age">
+          <Form.Item label="Tuổi (13–99)" name="age">
             <SliderInput min={13} max={99} />
           </Form.Item>
 
           {units === 'metric' ? (
             <Row gutter={24}>
               <Col xs={24} md={12}>
-                <Form.Item label="Height (cm)" name="height" rules={[{ required: true }]}>
+                <Form.Item label="Chiều cao (cm)" name="height" rules={[{ required: true, message: 'Bắt buộc' }]}>
                   <SliderInput min={100} max={250} inputWidth="100%" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item label="Weight (kg)" name="weight" rules={[{ required: true }]}>
+                <Form.Item label="Cân nặng (kg)" name="weight" rules={[{ required: true, message: 'Bắt buộc' }]}>
                   <SliderInput min={30} max={300} inputWidth="100%" />
                 </Form.Item>
               </Col>
@@ -167,17 +167,17 @@ export default function CalorieCalculator() {
           ) : (
             <Row gutter={24}>
               <Col xs={24} md={8}>
-                <Form.Item label="Height (ft)" name="height_ft" rules={[{ required: true }]}>
+                <Form.Item label="Chiều cao (ft)" name="height_ft" rules={[{ required: true, message: 'Bắt buộc' }]}>
                   <InputNumber min={3} max={8} style={{ width: '100%' }} />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
-                <Form.Item label="Height (in)" name="height_in" rules={[{ required: true }]}>
+                <Form.Item label="Chiều cao (in)" name="height_in" rules={[{ required: true, message: 'Bắt buộc' }]}>
                   <InputNumber min={0} max={11} style={{ width: '100%' }} />
                 </Form.Item>
               </Col>
               <Col xs={24} md={8}>
-                <Form.Item label="Weight (lbs)" name="weight_lbs" rules={[{ required: true }]}>
+                <Form.Item label="Cân nặng (lbs)" name="weight_lbs" rules={[{ required: true, message: 'Bắt buộc' }]}>
                   <InputNumber min={66} max={660} style={{ width: '100%' }} />
                 </Form.Item>
               </Col>
@@ -186,12 +186,12 @@ export default function CalorieCalculator() {
 
           <Row gutter={24}>
             <Col xs={24} md={12}>
-              <Form.Item label="Activity level" name="activity_level" rules={[{ required: true }]}>
+              <Form.Item label="Mức hoạt động" name="activity_level" rules={[{ required: true, message: 'Bắt buộc' }]}>
                 <Select options={ACTIVITY_OPTIONS} />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item label="Goal" name="goal" rules={[{ required: true }]}>
+              <Form.Item label="Mục tiêu" name="goal" rules={[{ required: true, message: 'Bắt buộc' }]}>
                 <Select options={GOAL_OPTIONS} />
               </Form.Item>
             </Col>
@@ -199,25 +199,25 @@ export default function CalorieCalculator() {
 
           <Form.Item>
             <Button type="primary" size="large" htmlType="submit" loading={loading} icon={<CalculatorOutlined />}>
-              Calculate
+              Tính toán
             </Button>
           </Form.Item>
         </Form>
 
         {result && (
           <Card type="inner" className="trongcon-tool-result" style={{ textAlign: 'center' }}>
-            <Text type="secondary">YOUR DAILY CALORIE NEEDS</Text>
+            <Text type="secondary">NHU CẦU CALO MỖI NGÀY</Text>
             <Title level={1} style={{ margin: '8px 0', color: '#1677ff' }}>
               {num(result.daily_calories)}
             </Title>
-            <Text strong>CALORIES</Text>
+            <Text strong>CALO</Text>
             <div style={{ marginTop: 16 }}>
               <Space size="large" wrap>
                 <Text>BMR: {num(result.bmr)}</Text>
                 <Text>TDEE: {num(result.tdee)}</Text>
-                <Text>Activity ×{result.activity_factor}</Text>
+                <Text>Hệ số hoạt động ×{result.activity_factor}</Text>
                 <Text>
-                  Goal adj: {result.goal_adjustment > 0 ? '+' : ''}
+                  Điều chỉnh mục tiêu: {result.goal_adjustment > 0 ? '+' : ''}
                   {result.goal_adjustment} kcal
                 </Text>
               </Space>

@@ -72,7 +72,7 @@ export default function WorkoutForm({ open, record, onClose, onSaved }) {
         setExerciseOptions((exRes.data || []).map((e) => ({ value: e.id, label: e.name })));
         setUsers(userRes.data || []);
       } catch (e) {
-        message.error(e?.message || 'Failed to load options');
+        message.error(e?.message || 'Không tải được options');
       }
     })();
   }, [open]);
@@ -164,7 +164,7 @@ export default function WorkoutForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Save failed');
+      message.error(e?.message || 'Lưu thất bại');
     } finally {
       setLoading(false);
     }
@@ -239,7 +239,7 @@ export default function WorkoutForm({ open, record, onClose, onSaved }) {
           </Form.Item>
         </Space>
 
-        <Text strong>Exercises</Text>
+        <Text strong>Bài tập</Text>
         <Form.List name="items">
           {(fields, { add, remove }) => (
             <>
@@ -266,7 +266,7 @@ export default function WorkoutForm({ open, record, onClose, onSaved }) {
         </Form.List>
 
         <Space style={{ marginTop: 16 }} wrap>
-          <Text>Exercises: {totals.exercises}</Text>
+          <Text>Bài tập: {totals.exercises}</Text>
           <Text strong>Total sets: {totals.totalSets}</Text>
         </Space>
       </Form>

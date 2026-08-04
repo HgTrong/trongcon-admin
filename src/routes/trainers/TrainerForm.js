@@ -71,7 +71,7 @@ export default function TrainerForm({ open, record, branches, onClose, onSaved }
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }
@@ -79,7 +79,7 @@ export default function TrainerForm({ open, record, branches, onClose, onSaved }
 
   return (
     <Modal
-      title={isEdit ? 'Edit trainer' : 'New trainer'}
+      title={isEdit ? 'Edit trainer' : 'Thêm HLV'}
       open={open}
       onCancel={onClose}
       width={screens.md ? 640 : '95%'}

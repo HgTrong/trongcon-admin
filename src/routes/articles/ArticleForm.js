@@ -77,7 +77,7 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
       setUserOptions(users.map((u) => ({ value: u.id, label: `${u.email} (#${u.id})` })));
       setCategoryOptions(cats.map((c) => ({ value: c.id, label: `${c.name} (#${c.id})` })));
     } catch (e) {
-      message.error(e?.message || 'Failed to load users/categories');
+      message.error(e?.message || 'Không tải được users/categories');
     }
   }, []);
 
@@ -107,7 +107,7 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
             featured: Boolean(full.featured),
           });
         } catch (e) {
-          message.error(e?.message || 'Failed to load article');
+          message.error(e?.message || 'Không tải được article');
         } finally {
           if (!cancelled) setLoadingDetail(false);
         }
@@ -162,7 +162,7 @@ export default function ArticleForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }

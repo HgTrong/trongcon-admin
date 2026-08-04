@@ -40,10 +40,10 @@ export default function AppHeader({ onOpenDrawer }) {
 
   const onLogout = () => {
     confirm({
-      title: 'Sign out?',
+      title: 'Đăng xuất?',
       icon: <ExclamationCircleOutlined />,
-      okText: 'OK',
-      cancelText: 'Cancel',
+      okText: 'Đồng ý',
+      cancelText: 'Hủy',
       onOk: () => {
         logout();
         history.push('/login');
@@ -60,7 +60,7 @@ export default function AppHeader({ onOpenDrawer }) {
           setCacheOpen(false);
         }}
       >
-        Reset by type
+        Xóa theo loại
       </Button>
       <Button
         size="small"
@@ -70,14 +70,14 @@ export default function AppHeader({ onOpenDrawer }) {
           setCacheOpen(false);
         }}
       >
-        Reset all
+        Xóa tất cả
       </Button>
     </div>
   );
 
   const notificationContent = (
     <div style={{ width: 280, padding: 8 }}>
-      <Text type="secondary">No notifications</Text>
+      <Text type="secondary">Không có thông báo</Text>
     </div>
   );
 
@@ -104,10 +104,10 @@ export default function AppHeader({ onOpenDrawer }) {
                   placement="bottomRight"
                   open={cacheOpen}
                   onOpenChange={setCacheOpen}
-                  title={<span style={{ fontWeight: 600, fontSize: 13 }}>Reset Cache</span>}
+                  title={<span style={{ fontWeight: 600, fontSize: 13 }}>Xóa cache</span>}
                 >
                   <Button type="primary" shape="round">
-                    Cache reset
+                    Xóa cache
                   </Button>
                 </Popover>
               </Col>
@@ -116,7 +116,7 @@ export default function AppHeader({ onOpenDrawer }) {
               <Col>
                 <Input
                   className="trongcon-header-search"
-                  placeholder="Search..."
+                  placeholder="Tìm kiếm..."
                   size="large"
                   prefix={<SearchOutlined />}
                   allowClear
@@ -150,7 +150,7 @@ export default function AppHeader({ onOpenDrawer }) {
                     </Row>
                     <Divider style={{ margin: '12px 0' }} />
                     <Button type="link" block onClick={onLogout}>
-                      Sign out
+                      Đăng xuất
                     </Button>
                   </>
                 }

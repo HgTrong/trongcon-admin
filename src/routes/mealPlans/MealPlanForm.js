@@ -101,7 +101,7 @@ export default function MealPlanForm({ open, record, onClose, onSaved }) {
         }));
         setFoodOptions(options);
       } catch (e) {
-        message.error(e?.message || 'Failed to load options');
+        message.error(e?.message || 'Không tải được options');
       }
     })();
   }, [open]);
@@ -221,7 +221,7 @@ export default function MealPlanForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }
@@ -298,7 +298,7 @@ export default function MealPlanForm({ open, record, onClose, onSaved }) {
                     {(itemFields, { add: addItem, remove: removeItem }) => (
                       <>
                         <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 8 }} wrap>
-                          <Text type="secondary">Foods</Text>
+                          <Text type="secondary">Thực phẩm</Text>
                           <Space>
                             <Button size="small" onClick={() => mergeDuplicatesInMeal(mealIndex)}>
                               Merge duplicates

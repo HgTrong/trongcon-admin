@@ -85,7 +85,7 @@ export default function WorkoutDetailDrawer({ open, record, loading, onClose, on
           />
 
           <Space size="large" wrap>
-            <Text>Exercises: {record.exercise_count ?? record.items?.length ?? 0}</Text>
+            <Text>Bài tập: {record.exercise_count ?? record.items?.length ?? 0}</Text>
             <Text strong>Total sets: {record.total_sets ?? 0}</Text>
           </Space>
         </Space>

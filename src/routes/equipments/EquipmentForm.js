@@ -41,7 +41,7 @@ export default function EquipmentForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }
@@ -64,7 +64,7 @@ export default function EquipmentForm({ open, record, onClose, onSaved }) {
 
   return (
     <Modal
-      title={isEdit ? 'Edit equipment' : 'New equipment'}
+      title={isEdit ? 'Edit equipment' : 'Thêm dụng cụ'}
       open={open}
       maskClosable
       onCancel={handleCancel}

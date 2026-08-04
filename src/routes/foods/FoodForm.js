@@ -59,7 +59,7 @@ export default function FoodForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ export default function FoodForm({ open, record, onClose, onSaved }) {
 
   return (
     <Modal
-      title={isEdit ? 'Edit food' : 'New food'}
+      title={isEdit ? 'Edit food' : 'Thêm thực phẩm'}
       open={open}
       maskClosable
       onCancel={handleCancel}

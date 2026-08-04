@@ -66,7 +66,7 @@ export default function Articles() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load articles');
+      message.error(e?.message || 'Không tải được articles');
       setRows([]);
       setTotal(0);
     } finally {
@@ -102,17 +102,17 @@ export default function Articles() {
     Modal.confirm({
       title: 'Delete selected articles?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => articlesApi.deleteArticle(id)));
-          message.success('Deleted');
+          message.success('Đã xóa');
           setSelectedRowKeys([]);
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -142,7 +142,7 @@ export default function Articles() {
 
   const columns = [
     {
-      title: 'Thumb',
+      title: 'Ảnh',
       dataIndex: 'thumbnail',
       width: 72,
       render: (url) => {
@@ -151,7 +151,7 @@ export default function Articles() {
       },
     },
     {
-      title: 'Title',
+      title: 'Tiêu đề',
       dataIndex: 'title',
       ellipsis: true,
       render: (text, record) => (
@@ -168,7 +168,7 @@ export default function Articles() {
       ),
     },
     {
-      title: 'Featured',
+      title: 'Nổi bật',
       dataIndex: 'featured',
       width: 88,
       render: (v, record) => (
@@ -194,9 +194,9 @@ export default function Articles() {
       width: 160,
       render: (v) => v || '—',
     },
-    { title: 'Author', dataIndex: 'user_email', width: 160, ellipsis: true },
-    { title: 'Category', dataIndex: 'category_name', width: 140, ellipsis: true },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Tác giả', dataIndex: 'user_email', width: 160, ellipsis: true },
+    { title: 'Danh mục', dataIndex: 'category_name', width: 140, ellipsis: true },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
       title: 'ID',
       dataIndex: 'id',
@@ -212,14 +212,14 @@ export default function Articles() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Articles
+            Bài viết
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>
               Refresh
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              New article
+              Thêm bài viết
             </Button>
             <Button
               danger

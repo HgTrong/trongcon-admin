@@ -45,7 +45,7 @@ export default function OneRepMaxCalculator() {
       reps: 5,
       weight: 45.36,
     }),
-    []
+    [],
   );
 
   const handleCalculate = async (values) => {
@@ -58,7 +58,7 @@ export default function OneRepMaxCalculator() {
       });
       setResult(data);
     } catch (e) {
-      message.error(e?.message || 'Calculation failed');
+      message.error(e?.message || 'Tính toán thất bại');
     } finally {
       setLoading(false);
     }
@@ -66,25 +66,24 @@ export default function OneRepMaxCalculator() {
 
   const displayOneRM = result?.one_rep_max ?? null;
   const displayPercentages =
-    result?.training_percentages ??
-    TRAINING_PERCENTS.map((pct) => ({ percent: pct, weight: null }));
+    result?.training_percentages ?? TRAINING_PERCENTS.map((pct) => ({ percent: pct, weight: null }));
 
   return (
     <Card>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Title level={3} style={{ marginBottom: 4 }}>
-            One Rep Max Calculator
+            Máy tính 1RM
           </Title>
           <Paragraph type="secondary" style={{ marginBottom: 8, maxWidth: 720 }}>
-            Calculate your one rep max based on your current lifting performance.
+            Ước lượng mức tạ tối đa 1 lần (1RM) dựa trên số lần và mức tạ bạn vừa nâng được.
           </Paragraph>
           <Text type="danger">
-            <WarningOutlined /> Always warm up properly and use a spotter when attempting heavy lifts.
+            <WarningOutlined /> Luôn khởi động kỹ và có người hỗ trợ khi nâng tạ nặng.
           </Text>
           <div>
             <Text type="secondary" italic>
-              *Uses the Brzycki formula for accurate 1RM estimation.
+              *Dùng công thức Brzycki để ước lượng 1RM.
             </Text>
           </div>
         </div>
@@ -92,7 +91,7 @@ export default function OneRepMaxCalculator() {
         <Form form={form} layout="vertical" initialValues={initialValues} onFinish={handleCalculate}>
           <Row gutter={[24, 8]}>
             <Col xs={24} md={8}>
-              <Form.Item label="Units" name="units">
+              <Form.Item label="Đơn vị" name="units">
                 <Radio.Group>
                   <Radio.Button value="kg">KG</Radio.Button>
                   <Radio.Button value="lbs">LBS</Radio.Button>
@@ -101,18 +100,18 @@ export default function OneRepMaxCalculator() {
             </Col>
             <Col xs={24} md={8}>
               <Form.Item
-                label="Reps Performed"
+                label="Số lần nâng"
                 name="reps"
-                rules={[{ required: true, message: 'Enter reps' }]}
+                rules={[{ required: true, message: 'Nhập số lần' }]}
               >
-                <InputNumber min={1} max={12} style={{ width: '100%' }} addonAfter="reps" />
+                <InputNumber min={1} max={12} style={{ width: '100%' }} addonAfter="lần" />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
               <Form.Item
-                label="Weight Lifted"
+                label="Mức tạ đã nâng"
                 name="weight"
-                rules={[{ required: true, message: 'Enter weight' }]}
+                rules={[{ required: true, message: 'Nhập mức tạ' }]}
               >
                 <InputNumber min={0.1} step={0.1} style={{ width: '100%' }} addonAfter={unitLabel} />
               </Form.Item>
@@ -121,14 +120,14 @@ export default function OneRepMaxCalculator() {
 
           <Form.Item>
             <Button type="primary" size="large" htmlType="submit" loading={loading} icon={<CalculatorOutlined />}>
-              Calculate
+              Tính toán
             </Button>
           </Form.Item>
         </Form>
 
         {displayOneRM != null && (
           <Card type="inner" className="trongcon-tool-result" style={{ textAlign: 'center' }}>
-            <Text type="secondary">YOUR ESTIMATED 1RM</Text>
+            <Text type="secondary">1RM ƯỚC LƯỢNG</Text>
             <Title level={1} style={{ margin: '8px 0', color: '#1677ff' }}>
               {displayOneRM} {unitLabel}
             </Title>
@@ -137,7 +136,7 @@ export default function OneRepMaxCalculator() {
 
         <div>
           <Title level={5} style={{ marginBottom: 16 }}>
-            Training Percentages
+            % mức tập luyện
           </Title>
           <Row gutter={[12, 12]}>
             {displayPercentages.map((item) => (
@@ -148,7 +147,7 @@ export default function OneRepMaxCalculator() {
                     {item.weight != null ? `${item.weight} ${unitLabel}` : '—'}
                   </div>
                   <Text type="secondary" style={{ fontSize: 12 }}>
-                    of 1RM
+                    của 1RM
                   </Text>
                 </Card>
               </Col>

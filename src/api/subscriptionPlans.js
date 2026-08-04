@@ -52,10 +52,10 @@ export async function deletePlan(id) {
   }
 }
 
-export async function listUserSubscriptions({ page = 1, limit = 20, status = '' } = {}) {
+export async function listUserSubscriptions({ page = 1, limit = 20, status = '', q = '' } = {}) {
   try {
     const { data } = await api.get('/admin/user-subscriptions', {
-      params: { page, limit, status },
+      params: { page, limit, status, q },
     });
     return data;
   } catch (e) {

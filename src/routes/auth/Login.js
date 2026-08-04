@@ -109,7 +109,7 @@ export default function Login() {
                   icon={<ThunderboltOutlined />}
                   iconPosition="end"
                 >
-                  Log in to Dashboard
+                  Đăng nhập
                 </Button>
               </Form.Item>
             </Form>

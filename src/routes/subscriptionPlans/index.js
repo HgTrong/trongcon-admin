@@ -3,6 +3,7 @@ import { Button, Card, Input, Space, Table, Tag, Typography, message } from 'ant
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as plansApi from '../../api/subscriptionPlans';
+import { formatVND } from '../../utils/money';
 import PlanForm from './PlanForm';
 
 const { Title } = Typography;
@@ -24,7 +25,7 @@ export default function SubscriptionPlans() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load plans');
+      message.error(e?.message || 'Không tải được plans');
       setRows([]);
     } finally {
       setLoading(false);
@@ -40,31 +41,31 @@ export default function SubscriptionPlans() {
     plansApi
       .deletePlan(record.id)
       .then(() => {
-        message.success('Deleted');
+        message.success('Đã xóa');
         fetchList();
       })
-      .catch((e) => message.error(e?.message || 'Delete failed'));
+      .catch((e) => message.error(e?.message || 'Xóa thất bại'));
   };
 
   const columns = [
     { title: 'ID', dataIndex: 'id', width: 70 },
-    { title: 'Name', dataIndex: 'plan_name' },
-    { title: 'Code', dataIndex: 'code', width: 140 },
+    { title: 'Tên', dataIndex: 'plan_name' },
+    { title: 'Mã', dataIndex: 'code', width: 140 },
     {
-      title: 'Price',
+      title: 'Giá',
       key: 'price',
-      width: 120,
-      render: (_, r) => `${r.price} ${r.currency}`,
+      width: 140,
+      render: (_, r) => formatVND(r.price),
     },
-    { title: 'Months', dataIndex: 'duration_months', width: 90 },
+    { title: 'Số tháng', dataIndex: 'duration_months', width: 90 },
     {
-      title: 'Active',
+      title: 'Đang mở',
       dataIndex: 'is_active',
       width: 90,
-      render: (v) => (v ? <Tag color="green">Yes</Tag> : <Tag>No</Tag>),
+      render: (v) => (v ? <Tag color="green">Có</Tag> : <Tag>Không</Tag>),
     },
     {
-      title: 'Updated',
+      title: 'Cập nhật',
       dataIndex: 'updated_at',
       width: 150,
       render: (v) => (v ? dayjs(v).format('DD/MM/YYYY HH:mm') : '—'),
@@ -93,7 +94,7 @@ export default function SubscriptionPlans() {
     <Card>
       <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 16 }} wrap>
         <Title level={4} style={{ margin: 0 }}>
-          Premium plans
+          Gói Premium
         </Title>
         <Space>
           <Input.Search
@@ -114,7 +115,7 @@ export default function SubscriptionPlans() {
               setFormOpen(true);
             }}
           >
-            New plan
+            Thêm gói
           </Button>
         </Space>
       </Space>

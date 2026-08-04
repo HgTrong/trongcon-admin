@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Modal, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Image, Modal, Space, Table, Tag, Typography, message } from 'antd';
 import { DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as gymApi from '../../api/gym';
 import { createTableChangeHandler } from '../../utils/tablePagination';
 import BranchForm from './BranchForm';
 
-const { Title, Link } = Typography;
+const { Title, Link, Text } = Typography;
 
 function dateFmt(v) {
   return v ? dayjs(v).format('DD/MM/YYYY HH:mm') : '—';
@@ -31,7 +31,7 @@ export default function Branches() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load branches');
+      message.error(e?.message || 'Không tải được chi nhánh');
       setRows([]);
       setTotal(0);
     } finally {
@@ -45,7 +45,29 @@ export default function Branches() {
 
   const columns = [
     {
-      title: 'Name',
+      title: 'Ảnh',
+      dataIndex: 'image_url',
+      width: 72,
+      render: (url, r) => {
+        const src = url || r.gallery?.[0];
+        return src ? (
+          <Image src={src} alt="" width={48} height={36} style={{ objectFit: 'cover', borderRadius: 4 }} preview={false} />
+        ) : (
+          <span style={{ color: 'rgba(255,255,255,0.25)', fontSize: 12 }}>—</span>
+        );
+      },
+    },
+    {
+      title: 'Gallery',
+      key: 'gallery',
+      width: 90,
+      render: (_, r) => {
+        const n = Array.isArray(r.gallery) ? r.gallery.length : r.image_url ? 1 : 0;
+        return n ? <Tag color="blue">{n} ảnh</Tag> : <Text type="secondary">0</Text>;
+      },
+    },
+    {
+      title: 'Tên',
       dataIndex: 'name',
       ellipsis: true,
       render: (text, record) => (
@@ -61,16 +83,16 @@ export default function Branches() {
         </Link>
       ),
     },
-    { title: 'City', dataIndex: 'city', width: 120 },
-    { title: 'Address', dataIndex: 'address', ellipsis: true },
-    { title: 'Phone', dataIndex: 'phone', width: 120 },
+    { title: 'Thành phố', dataIndex: 'city', width: 120 },
+    { title: 'Địa chỉ', dataIndex: 'address', ellipsis: true },
+    { title: 'Điện thoại', dataIndex: 'phone', width: 120 },
     {
-      title: 'Active',
+      title: 'Đang mở',
       dataIndex: 'is_active',
-      width: 80,
-      render: (v) => (v ? <Tag color="green">Yes</Tag> : <Tag>No</Tag>),
+      width: 90,
+      render: (v) => (v ? <Tag color="green">Có</Tag> : <Tag>Không</Tag>),
     },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     { title: 'ID', dataIndex: 'id', width: 56 },
   ];
 
@@ -79,11 +101,11 @@ export default function Branches() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Branches
+            Chi nhánh
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>
-              Refresh
+              Tải lại
             </Button>
             <Button
               type="primary"
@@ -93,7 +115,7 @@ export default function Branches() {
                 setFormOpen(true);
               }}
             >
-              New branch
+              Thêm chi nhánh
             </Button>
             <Button
               danger
@@ -101,18 +123,20 @@ export default function Branches() {
               disabled={selectedRowKeys.length === 0}
               onClick={() => {
                 Modal.confirm({
-                  title: 'Delete selected branches?',
+                  title: 'Xóa các chi nhánh đã chọn?',
+                  okText: 'Xóa',
+                  cancelText: 'Hủy',
                   okType: 'danger',
                   onOk: async () => {
                     await Promise.all(selectedRowKeys.map((id) => gymApi.deleteBranch(id)));
-                    message.success('Deleted');
+                    message.success('Đã xóa');
                     setSelectedRowKeys([]);
                     fetchList();
                   },
                 });
               }}
             >
-              Delete
+              Xóa
             </Button>
           </Space>
         </Space>

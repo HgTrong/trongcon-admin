@@ -82,7 +82,7 @@ export default function Exercises() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load exercises');
+      message.error(e?.message || 'Không tải được exercises');
       setRows([]);
       setTotal(0);
     } finally {
@@ -105,7 +105,7 @@ export default function Exercises() {
       setEditingRecord(detail);
       setFormOpen(true);
     } catch (e) {
-      message.error(e?.message || 'Failed to load detail');
+      message.error(e?.message || 'Không tải được detail');
     }
   };
 
@@ -114,17 +114,17 @@ export default function Exercises() {
     Modal.confirm({
       title: 'Delete selected exercises?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => exercisesApi.deleteExercise(id)));
           setSelectedRowKeys([]);
-          message.success('Deleted');
+          message.success('Đã xóa');
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -132,7 +132,7 @@ export default function Exercises() {
 
   const columns = [
     {
-      title: 'Thumb',
+      title: 'Ảnh',
       dataIndex: 'thumbnail',
       width: 72,
       render: (_, record) => {
@@ -155,7 +155,7 @@ export default function Exercises() {
       },
     },
     {
-      title: 'Name',
+      title: 'Tên',
       dataIndex: 'name',
       ellipsis: true,
       render: (text, record) => (
@@ -172,22 +172,22 @@ export default function Exercises() {
       ),
     },
     {
-      title: 'Difficulty',
+      title: 'Độ khó',
       dataIndex: 'difficulty',
       width: 110,
       render: (v) => <Tag color={DIFFICULTY_COLORS[v] || 'default'}>{cap(v)}</Tag>,
     },
     { title: 'Force', dataIndex: 'force', width: 80, render: cap },
     { title: 'Mechanic', dataIndex: 'mechanic', width: 100, render: cap },
-    { title: 'Equipment', dataIndex: 'equipment_name', width: 140, ellipsis: true, render: (v) => v || '—' },
+    { title: 'Dụng cụ', dataIndex: 'equipment_name', width: 140, ellipsis: true, render: (v) => v || '—' },
     {
-      title: 'Status',
+      title: 'Trạng thái',
       dataIndex: 'status',
       width: 90,
       render: (v) => <Tag color={v === 'active' ? 'green' : 'default'}>{cap(v)}</Tag>,
     },
     {
-      title: 'Views',
+      title: 'Lượt xem',
       dataIndex: 'views',
       width: 90,
       sorter: true,
@@ -195,7 +195,7 @@ export default function Exercises() {
       sortOrder: orderBy === 'views' ? (orderDir === 'ASC' ? 'ascend' : 'descend') : null,
       render: (v) => Number(v || 0).toLocaleString(),
     },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
       title: 'ID',
       dataIndex: 'id',
@@ -211,7 +211,7 @@ export default function Exercises() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Exercises
+            Bài tập
           </Title>
           <Space wrap>
             <Input.Search
@@ -289,7 +289,7 @@ export default function Exercises() {
               }}
               options={[
                 { value: '', label: 'All status' },
-                { value: 'active', label: 'Active' },
+                { value: 'active', label: 'Đang hoạt động' },
                 { value: 'inactive', label: 'Inactive' },
               ]}
             />
@@ -297,7 +297,7 @@ export default function Exercises() {
               Refresh
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              New exercise
+              Thêm bài tập
             </Button>
             <Button danger icon={<DeleteOutlined />} disabled={selectedRowKeys.length === 0} onClick={onDeleteSelected}>
               Delete

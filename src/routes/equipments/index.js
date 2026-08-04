@@ -33,7 +33,7 @@ export default function Equipments() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load equipments');
+      message.error(e?.message || 'Không tải được equipments');
       setRows([]);
       setTotal(0);
     } finally {
@@ -65,17 +65,17 @@ export default function Equipments() {
     Modal.confirm({
       title: 'Delete selected equipments?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => equipmentsApi.deleteEquipment(id)));
-          message.success('Deleted');
+          message.success('Đã xóa');
           setSelectedRowKeys([]);
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -92,7 +92,7 @@ export default function Equipments() {
       },
     },
     {
-      title: 'Name',
+      title: 'Tên',
       dataIndex: 'name',
       ellipsis: true,
       render: (text, record) => (
@@ -108,7 +108,7 @@ export default function Equipments() {
         </Link>
       ),
     },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
       title: 'ID',
       dataIndex: 'id',
@@ -124,14 +124,14 @@ export default function Equipments() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Equipments
+            Dụng cụ
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>
               Refresh
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              New equipment
+              Thêm dụng cụ
             </Button>
             <Button
               danger

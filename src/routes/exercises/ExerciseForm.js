@@ -70,7 +70,7 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
         setEquipments(eqRes.data || []);
         setMuscles(muRes.data || []);
       } catch (e) {
-        message.error(e?.message || 'Failed to load options');
+        message.error(e?.message || 'Không tải được options');
       }
     })();
   }, [open]);
@@ -150,7 +150,7 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }
@@ -222,7 +222,7 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
             <Form.Item label="Status" name="status" style={{ minWidth: 140 }}>
               <Select
                 options={[
-                  { value: 'active', label: 'Active' },
+                  { value: 'active', label: 'Đang hoạt động' },
                   { value: 'inactive', label: 'Inactive' },
                 ]}
               />
@@ -293,7 +293,7 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
     },
     {
       key: 'muscles',
-      label: 'Muscles',
+      label: 'Nhóm cơ',
       forceRender: true,
       children: (
         <>
@@ -323,7 +323,7 @@ export default function ExerciseForm({ open, record, onClose, onSaved }) {
 
   return (
     <Modal
-      title={isEdit ? 'Edit exercise' : 'New exercise'}
+      title={isEdit ? 'Edit exercise' : 'Thêm bài tập'}
       open={open}
       onCancel={onClose}
       width={screens.lg ? 920 : '95%'}

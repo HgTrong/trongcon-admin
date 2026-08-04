@@ -33,7 +33,7 @@ export default function Categories() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load categories');
+      message.error(e?.message || 'Không tải được categories');
       setRows([]);
       setTotal(0);
     } finally {
@@ -65,17 +65,17 @@ export default function Categories() {
     Modal.confirm({
       title: 'Delete selected categories?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => categoriesApi.deleteCategory(id)));
-          message.success('Deleted');
+          message.success('Đã xóa');
           setSelectedRowKeys([]);
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -83,7 +83,7 @@ export default function Categories() {
 
   const columns = [
     {
-      title: 'Image',
+      title: 'Ảnh',
       dataIndex: 'image',
       width: 64,
       render: (url) => {
@@ -92,7 +92,7 @@ export default function Categories() {
       },
     },
     {
-      title: 'Name',
+      title: 'Tên',
       dataIndex: 'name',
       ellipsis: true,
       render: (text, record) => (
@@ -120,7 +120,7 @@ export default function Categories() {
         ),
     },
     {
-      title: 'Status',
+      title: 'Trạng thái',
       dataIndex: 'status',
       width: 88,
       render: (s) => (
@@ -128,13 +128,13 @@ export default function Categories() {
       ),
     },
     {
-      title: 'Type',
+      title: 'Loại',
       dataIndex: 'type',
       width: 96,
       ellipsis: true,
       render: (v) => (v ? v.charAt(0).toUpperCase() + v.slice(1) : '—'),
     },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
       title: 'ID',
       dataIndex: 'id',
@@ -150,7 +150,7 @@ export default function Categories() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Categories
+            Danh mục
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>

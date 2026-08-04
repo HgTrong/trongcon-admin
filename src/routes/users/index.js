@@ -53,7 +53,7 @@ export default function Users() {
       setRows(res.data || []);
       setTotal(res.total ?? 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load users');
+      message.error(e?.message || 'Không tải được users');
       setRows([]);
       setTotal(0);
     } finally {
@@ -85,17 +85,17 @@ export default function Users() {
     Modal.confirm({
       title: 'Delete selected users?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => usersApi.deleteUser(id)));
-          message.success('Deleted');
+          message.success('Đã xóa');
           setSelectedRowKeys([]);
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -123,7 +123,7 @@ export default function Users() {
       ),
     },
     {
-      title: 'Name',
+      title: 'Tên',
       key: 'display_name',
       ellipsis: true,
       width: 112,
@@ -150,7 +150,7 @@ export default function Users() {
       render: (v) => dateFmt(v),
     },
     {
-      title: 'Type',
+      title: 'Loại',
       dataIndex: 'account_type',
       width: 72,
       render: (v) => formatAccountShort(v),
@@ -177,7 +177,7 @@ export default function Users() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Users
+            Người dùng
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>

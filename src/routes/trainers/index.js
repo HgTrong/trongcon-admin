@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Modal, Space, Table, Tag, Typography, message } from 'antd';
-import { DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { CalendarOutlined, DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as gymApi from '../../api/gym';
 import { createTableChangeHandler } from '../../utils/tablePagination';
 import TrainerForm from './TrainerForm';
+import TrainerOpsDrawer from './TrainerOpsDrawer';
 
 const { Title, Link } = Typography;
 
@@ -24,15 +25,42 @@ export default function Trainers() {
   const [orderBy, setOrderBy] = useState('id');
   const [orderDir, setOrderDir] = useState('DESC');
   const [branches, setBranches] = useState([]);
+  const [opsOpen, setOpsOpen] = useState(false);
+  const [opsTrainer, setOpsTrainer] = useState(null);
+  const [opsHints, setOpsHints] = useState({}); // id -> { active_clients, accepting, paused, rating }
 
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {
       const res = await gymApi.listTrainers({ page, limit, order_by: orderBy, order_dir: orderDir });
-      setRows(res.data || []);
+      const data = res.data || [];
+      setRows(data);
       setTotal(Number(res.total) || 0);
+
+      // Lightweight triage hints for visible rows (best-effort).
+      const hints = {};
+      await Promise.all(
+        data.map(async (t) => {
+          try {
+            const [ov, q] = await Promise.all([
+              gymApi.getTrainerOpsOverview(t.id),
+              gymApi.getTrainerQuality(t.id),
+            ]);
+            hints[t.id] = {
+              active_clients: ov.active_clients,
+              accepting: ov.accepting_new_clients,
+              paused: ov.booking_paused,
+              rating: q.rating,
+              reviews: q.reviews,
+            };
+          } catch {
+            /* ignore per-row */
+          }
+        }),
+      );
+      setOpsHints(hints);
     } catch (e) {
-      message.error(e?.message || 'Failed to load trainers');
+      message.error(e?.message || 'Không tải được trainers');
       setRows([]);
       setTotal(0);
     } finally {
@@ -51,9 +79,14 @@ export default function Trainers() {
       .catch(() => setBranches([]));
   }, []);
 
+  const openOps = (record) => {
+    setOpsTrainer(record);
+    setOpsOpen(true);
+  };
+
   const columns = [
     {
-      title: 'Name',
+      title: 'Tên',
       dataIndex: 'display_name',
       ellipsis: true,
       render: (text, record) => (
@@ -69,16 +102,53 @@ export default function Trainers() {
         </Link>
       ),
     },
-    { title: 'Title', dataIndex: 'title', ellipsis: true },
-    { title: 'Branch', dataIndex: 'branch_name', width: 140, render: (v) => v || '—' },
-    { title: 'Email', dataIndex: 'email', ellipsis: true },
+    { title: 'Tiêu đề', dataIndex: 'title', ellipsis: true },
+    { title: 'Chi nhánh', dataIndex: 'branch_name', width: 120, render: (v) => v || '—' },
     {
-      title: 'Public',
+      title: 'Trạng thái',
+      key: 'ops_status',
+      width: 150,
+      render: (_, r) => {
+        const h = opsHints[r.id];
+        if (!h) return <Tag>…</Tag>;
+        if (h.paused) return <Tag color="red">Tạm dừng</Tag>;
+        if (!h.accepting) return <Tag color="orange">Ngừng nhận mới</Tag>;
+        return <Tag color="green">Nhận HV mới</Tag>;
+      },
+    },
+    {
+      title: 'HV đang học',
+      key: 'active_clients',
+      width: 100,
+      render: (_, r) => opsHints[r.id]?.active_clients ?? '—',
+    },
+    {
+      title: 'Đánh giá',
+      key: 'rating',
+      width: 100,
+      render: (_, r) => {
+        const h = opsHints[r.id];
+        if (!h) return '—';
+        return `${Number(h.rating || 0).toFixed(1)} (${h.reviews || 0})`;
+      },
+    },
+    {
+      title: 'Công khai',
       dataIndex: 'is_public',
       width: 80,
-      render: (v) => (v ? <Tag color="green">Yes</Tag> : <Tag>No</Tag>),
+      render: (v) => (v ? <Tag color="green">Có</Tag> : <Tag>Không</Tag>),
     },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    {
+      title: 'Theo dõi',
+      key: 'ops',
+      width: 110,
+      render: (_, record) => (
+        <Button size="small" type="primary" ghost icon={<CalendarOutlined />} onClick={() => openOps(record)}>
+          Mở
+        </Button>
+      ),
+    },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 130, render: (v) => dateFmt(v) },
     { title: 'ID', dataIndex: 'id', width: 56 },
   ];
 
@@ -87,11 +157,11 @@ export default function Trainers() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Trainers (PT)
+            HLV (PT)
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>
-              Refresh
+              Làm mới
             </Button>
             <Button
               type="primary"
@@ -101,7 +171,7 @@ export default function Trainers() {
                 setFormOpen(true);
               }}
             >
-              New trainer
+              Thêm HLV
             </Button>
             <Button
               danger
@@ -113,7 +183,7 @@ export default function Trainers() {
                   okType: 'danger',
                   onOk: async () => {
                     await Promise.all(selectedRowKeys.map((id) => gymApi.deleteTrainer(id)));
-                    message.success('Deleted');
+                    message.success('Đã xóa');
                     setSelectedRowKeys([]);
                     fetchList();
                   },
@@ -133,6 +203,7 @@ export default function Trainers() {
           rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }}
           onChange={createTableChangeHandler({ setPage, setLimit, setOrderBy, setOrderDir })}
           pagination={{ current: page, pageSize: limit, total, showSizeChanger: true }}
+          scroll={{ x: 1100 }}
         />
       </Space>
       <TrainerForm
@@ -145,6 +216,7 @@ export default function Trainers() {
         }}
         onSaved={fetchList}
       />
+      <TrainerOpsDrawer open={opsOpen} trainer={opsTrainer} onClose={() => setOpsOpen(false)} />
     </Card>
   );
 }

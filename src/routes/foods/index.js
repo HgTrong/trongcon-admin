@@ -36,7 +36,7 @@ export default function Foods() {
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
-      message.error(e?.message || 'Failed to load foods');
+      message.error(e?.message || 'Không tải được foods');
       setRows([]);
       setTotal(0);
     } finally {
@@ -68,17 +68,17 @@ export default function Foods() {
     Modal.confirm({
       title: 'Delete selected foods?',
       content: `Selected: ${ids.length}`,
-      okText: 'Delete',
+      okText: 'Xóa',
       okType: 'danger',
-      cancelText: 'Cancel',
+      cancelText: 'Hủy',
       onOk: async () => {
         try {
           await Promise.all(ids.map((id) => foodsApi.deleteFood(id)));
-          message.success('Deleted');
+          message.success('Đã xóa');
           setSelectedRowKeys([]);
           fetchList();
         } catch (e) {
-          message.error(e?.message || 'Delete failed');
+          message.error(e?.message || 'Xóa thất bại');
         }
       },
     });
@@ -86,7 +86,7 @@ export default function Foods() {
 
   const columns = [
     {
-      title: 'Name',
+      title: 'Tên',
       dataIndex: 'name',
       ellipsis: true,
       render: (text, record) => (
@@ -107,7 +107,7 @@ export default function Foods() {
     { title: 'Fat', dataIndex: 'fat', width: 90, render: (v) => num(v) },
     { title: 'Kcal', dataIndex: 'calories', width: 90, render: (v) => num(v) },
     { title: 'Serving(g)', dataIndex: 'serving_size_g', width: 110, render: (v) => num(v) },
-    { title: 'Updated', dataIndex: 'updated_at', width: 140, render: dateFmt },
+    { title: 'Cập nhật', dataIndex: 'updated_at', width: 140, render: dateFmt },
     {
       title: 'ID',
       dataIndex: 'id',
@@ -123,7 +123,7 @@ export default function Foods() {
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <Title level={4} style={{ margin: 0 }}>
-            Foods
+            Thực phẩm
           </Title>
           <Space>
             <Input.Search
@@ -139,7 +139,7 @@ export default function Foods() {
               Refresh
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              New food
+              Thêm thực phẩm
             </Button>
             <Button danger icon={<DeleteOutlined />} disabled={selectedRowKeys.length === 0} onClick={onDeleteSelected}>
               Delete

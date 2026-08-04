@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Col, Row, Statistic, Typography, message } from 'antd';
+import { Avatar, Card, Col, Row, Statistic, Table, Tag, Typography, message } from 'antd';
 import { Link } from 'react-router-dom';
 import {
   ThunderboltOutlined,
@@ -10,25 +10,52 @@ import {
   ScheduleOutlined,
   CalendarOutlined,
   ReadOutlined,
+  TrophyOutlined,
+  DollarOutlined,
+  TeamOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined,
 } from '@ant-design/icons';
 import * as statsApi from '../../api/stats';
+import * as revenueApi from '../../api/revenue';
+import { formatVND } from '../../utils/money';
 
 const { Title, Text } = Typography;
 
 const links = [
-  { key: 'exercises', label: 'Exercises', path: '/app/exercises', icon: <ThunderboltOutlined /> },
-  { key: 'muscles', label: 'Muscles', path: '/app/muscles', icon: <AppstoreOutlined /> },
-  { key: 'equipments', label: 'Equipments', path: '/app/equipments', icon: <ToolOutlined /> },
-  { key: 'foods', label: 'Foods', path: '/app/foods', icon: <FireOutlined /> },
-  { key: 'workouts', label: 'Workouts', path: '/app/workouts', icon: <FundOutlined /> },
-  { key: 'routines', label: 'Routines', path: '/app/routines', icon: <ScheduleOutlined /> },
-  { key: 'meal_plans', label: 'Meal plans', path: '/app/meal-plans', icon: <CalendarOutlined /> },
-  { key: 'articles', label: 'Articles', path: '/app/articles', icon: <ReadOutlined /> },
+  { key: 'exercises', label: 'Bài tập', path: '/app/exercises', icon: <ThunderboltOutlined /> },
+  { key: 'muscles', label: 'Nhóm cơ', path: '/app/muscles', icon: <AppstoreOutlined /> },
+  { key: 'equipments', label: 'Dụng cụ', path: '/app/equipments', icon: <ToolOutlined /> },
+  { key: 'foods', label: 'Thực phẩm', path: '/app/foods', icon: <FireOutlined /> },
+  { key: 'workouts', label: 'Buổi tập', path: '/app/workouts', icon: <FundOutlined /> },
+  { key: 'routines', label: 'Giáo án', path: '/app/routines', icon: <ScheduleOutlined /> },
+  { key: 'meal_plans', label: 'Thực đơn', path: '/app/meal-plans', icon: <CalendarOutlined /> },
+  { key: 'articles', label: 'Bài viết', path: '/app/articles', icon: <ReadOutlined /> },
 ];
+
+function money(v) {
+  return formatVND(v);
+}
+
+function ChangeTag({ value }) {
+  const n = Number(value || 0);
+  if (n === 0) return <Tag>0%</Tag>;
+  const up = n > 0;
+  return (
+    <Tag color={up ? 'success' : 'error'} icon={up ? <ArrowUpOutlined /> : <ArrowDownOutlined />}>
+      {up ? '+' : ''}
+      {n}% vs yd
+    </Tag>
+  );
+}
 
 export default function Home() {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
+  const [topTrainers, setTopTrainers] = useState([]);
+  const [topLoading, setTopLoading] = useState(true);
+  const [revenue, setRevenue] = useState(null);
+  const [revLoading, setRevLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -37,9 +64,30 @@ export default function Home() {
         const data = await statsApi.getOverview();
         if (mounted) setStats(data);
       } catch (e) {
-        message.error(e?.response?.data?.error || e?.message || 'Failed to load stats');
+        message.error(e?.response?.data?.error || e?.message || 'Không tải được stats');
       } finally {
         if (mounted) setLoading(false);
+      }
+    })();
+    (async () => {
+      try {
+        const data = await statsApi.getTopTrainers({ limit: 10 });
+        if (mounted) setTopTrainers(data?.data || []);
+      } catch (e) {
+        message.error(e?.response?.data?.error || e?.message || 'Không tải được top trainers');
+      } finally {
+        if (mounted) setTopLoading(false);
+      }
+    })();
+    (async () => {
+      try {
+        const data = await revenueApi.getRevenueOverview({ leaderboard_limit: 5 });
+        if (mounted) setRevenue(data);
+      } catch (e) {
+        // revenue is optional on dashboard — don't block content stats
+        if (mounted) setRevenue(null);
+      } finally {
+        if (mounted) setRevLoading(false);
       }
     })();
     return () => {
@@ -47,13 +95,203 @@ export default function Home() {
     };
   }, []);
 
+  const trainerColumns = [
+    {
+      title: '#',
+      width: 50,
+      render: (_, __, i) => i + 1,
+    },
+    {
+      title: 'HLV',
+      key: 'trainer',
+      render: (_, r) => (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+          <Avatar src={r.avatar_url || undefined}>{r.display_name?.[0]}</Avatar>
+          <span>
+            <div>
+              <Link to="/app/trainers">{r.display_name || `PT #${r.trainer_id}`}</Link>
+            </div>
+            {r.title ? (
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {r.title}
+              </Text>
+            ) : null}
+          </span>
+        </span>
+      ),
+    },
+    {
+      title: 'Tổng xem',
+      dataIndex: 'total_views',
+      width: 120,
+      render: (v) => <Text strong>{Number(v || 0).toLocaleString()}</Text>,
+    },
+    {
+      title: 'Hồ sơ',
+      dataIndex: 'profile_views',
+      width: 90,
+      render: (v) => Number(v || 0).toLocaleString(),
+    },
+    {
+      title: 'Buổi tập',
+      dataIndex: 'workout_views',
+      width: 90,
+      render: (v) => Number(v || 0).toLocaleString(),
+    },
+    {
+      title: 'Giáo án',
+      dataIndex: 'routine_views',
+      width: 90,
+      render: (v) => Number(v || 0).toLocaleString(),
+    },
+    {
+      title: 'Thực đơn',
+      dataIndex: 'meal_plan_views',
+      width: 100,
+      render: (v) => Number(v || 0).toLocaleString(),
+    },
+    {
+      title: 'Bài viết',
+      dataIndex: 'article_views',
+      width: 90,
+      render: (v) => Number(v || 0).toLocaleString(),
+    },
+  ];
+
+  const ptMoneyColumns = [
+    {
+      title: '#',
+      width: 50,
+      render: (_, __, i) => i + 1,
+    },
+    {
+      title: 'HLV',
+      key: 'trainer',
+      render: (_, r) => (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+          <Avatar src={r.avatar_url || undefined}>{r.display_name?.[0]}</Avatar>
+          <Link to="/app/trainers">{r.display_name}</Link>
+        </span>
+      ),
+    },
+    {
+      title: 'PT nhận',
+      dataIndex: 'pt_share',
+      render: (v) => (
+        <Text strong type="danger">
+          {money(v)}
+        </Text>
+      ),
+    },
+    {
+      title: 'Platform',
+      dataIndex: 'platform_share',
+      render: (v) => money(v),
+    },
+    {
+      title: 'Đơn',
+      dataIndex: 'orders',
+      width: 80,
+    },
+  ];
+
   return (
     <div>
       <div className="trongcon-dashboard-hero">
-        <Title level={4}>Dashboard</Title>
-        <Text type="secondary">TrongCon content overview</Text>
+        <Title level={4}>Tổng quan</Title>
+        <Text type="secondary">Ảnh nhanh doanh thu và nội dung</Text>
       </div>
 
+      <Card
+        loading={revLoading}
+        style={{ marginBottom: 16 }}
+        title={
+          <span>
+            <DollarOutlined style={{ marginRight: 8, color: '#da1f27' }} />
+            Doanh thu (VND)
+          </span>
+        }
+        extra={<Link to="/app/revenue">Xem chi tiết →</Link>}
+      >
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Gross hôm nay"
+              value={formatVND(revenue?.today?.gross ?? 0)}
+            />
+            <ChangeTag value={revenue?.change_pct?.gross} />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Platform hôm nay"
+              value={formatVND(revenue?.today?.platform ?? 0)}
+            />
+            <ChangeTag value={revenue?.change_pct?.platform} />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Platform (tất cả)"
+              value={formatVND(revenue?.platform_take ?? 0)}
+              prefix={<FundOutlined />}
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Nợ PT"
+              value={formatVND(revenue?.owed_to_pt ?? 0)}
+              prefix={<TeamOutlined />}
+              valueStyle={{ color: '#da1f27' }}
+            />
+          </Col>
+        </Row>
+      </Card>
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} lg={14}>
+          <Card
+            title={
+              <span>
+                <TrophyOutlined style={{ marginRight: 8, color: '#da1f27' }} />
+                Top PT theo doanh thu
+              </span>
+            }
+            extra={<Link to="/app/revenue">Xem tất cả</Link>}
+            loading={revLoading}
+          >
+            <Table
+              rowKey="trainer_profile_id"
+              columns={ptMoneyColumns}
+              dataSource={revenue?.pt_leaderboard || []}
+              pagination={false}
+              size="middle"
+              locale={{ emptyText: 'Chưa có doanh thu PT' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} lg={10}>
+          <Card title="Theo nguồn (tất cả)" loading={revLoading} size="small">
+            <Table
+              rowKey="source"
+              pagination={false}
+              size="small"
+              dataSource={revenue?.by_source || []}
+              columns={[
+                { title: 'Nguồn', dataIndex: 'label' },
+                {
+                  title: 'Doanh thu',
+                  dataIndex: 'gross',
+                  render: (v) => money(v),
+                },
+                { title: 'Đơn', dataIndex: 'orders', width: 70 },
+              ]}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      <Title level={5} style={{ marginTop: 28 }}>
+        Kho nội dung
+      </Title>
       <Row gutter={[16, 16]}>
         {links.map((item) => (
           <Col key={item.key} xs={12} sm={8} md={6} lg={6}>
@@ -73,6 +311,27 @@ export default function Home() {
           </Col>
         ))}
       </Row>
+
+      <Card
+        style={{ marginTop: 24 }}
+        title={
+          <span>
+            <TrophyOutlined style={{ marginRight: 8, color: '#da1f27' }} />
+            Top PT theo lượt xem
+          </span>
+        }
+        extra={<Text type="secondary">Hồ sơ + buổi tập + giáo án + thực đơn + bài viết</Text>}
+      >
+        <Table
+          rowKey="trainer_id"
+          loading={topLoading}
+          columns={trainerColumns}
+          dataSource={topTrainers}
+          pagination={false}
+          size="middle"
+          locale={{ emptyText: 'Chưa có lượt xem HLV' }}
+        />
+      </Card>
     </div>
   );
 }

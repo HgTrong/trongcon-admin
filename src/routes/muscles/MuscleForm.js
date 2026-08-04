@@ -52,7 +52,7 @@ export default function MuscleForm({ open, record, onClose, onSaved }) {
       onSaved?.();
       onClose?.();
     } catch (e) {
-      message.error(e?.message || 'Operation failed');
+      message.error(e?.message || 'Thao tác thất bại');
     } finally {
       setLoading(false);
     }
@@ -65,7 +65,7 @@ export default function MuscleForm({ open, record, onClose, onSaved }) {
 
   return (
     <Modal
-      title={isEdit ? 'Edit muscle' : 'New muscle'}
+      title={isEdit ? 'Edit muscle' : 'Thêm nhóm cơ'}
       open={open}
       maskClosable
       onCancel={handleCancel}
