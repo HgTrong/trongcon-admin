@@ -37,6 +37,7 @@ import {
 } from 'recharts';
 import * as revenueApi from '../../api/revenue';
 import { formatVND } from '../../utils/money';
+import DateRangeFilter, { useDateRangeFilter } from '../../components/DateRangeFilter';
 
 const { Title, Text } = Typography;
 
@@ -44,20 +45,24 @@ function money(v) {
   return formatVND(v);
 }
 
-function ChangeTag({ value }) {
+function ChangeTag({ value, label = 'so với hôm qua' }) {
   const n = Number(value || 0);
-  if (n === 0) return <Tag>0% so với hôm qua</Tag>;
+  if (n === 0) return <Tag>0% {label}</Tag>;
   const up = n > 0;
   return (
     <Tag color={up ? 'success' : 'error'} icon={up ? <ArrowUpOutlined /> : <ArrowDownOutlined />}>
       {up ? '+' : ''}
-      {n}% so với hôm qua
+      {n}% {label}
     </Tag>
   );
 }
 
 export default function RevenuePage() {
   const [loading, setLoading] = useState(true);
+  // Only the "today" of first paint should gray out the fixed, range-independent
+  // cards (today/all-time/30-day/chart). A date-filter change re-fetches the whole
+  // overview payload but should only visibly refresh the range-dependent section.
+  const [initialLoading, setInitialLoading] = useState(true);
   const [overview, setOverview] = useState(null);
   const [payments, setPayments] = useState([]);
   const [payTotal, setPayTotal] = useState(0);
@@ -69,23 +74,25 @@ export default function RevenuePage() {
   const [sortBy, setSortBy] = useState('pt_share');
   const [boardLoading, setBoardLoading] = useState(false);
   const [chartRange, setChartRange] = useState(30);
+  const { preset, range, onChange, from, to } = useDateRangeFilter('today');
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await revenueApi.getRevenueOverview({ leaderboard_limit: 10 });
+      const data = await revenueApi.getRevenueOverview({ leaderboard_limit: 10, from, to });
       setOverview(data);
     } catch (e) {
       message.error(e.message || 'Không tải được revenue');
     } finally {
       setLoading(false);
+      setInitialLoading(false);
     }
-  }, []);
+  }, [from, to]);
 
   const loadPayments = useCallback(async () => {
     setPayLoading(true);
     try {
-      const res = await revenueApi.listRevenuePayments({ page, limit, source });
+      const res = await revenueApi.listRevenuePayments({ page, limit, source, from, to });
       setPayments(res.data || []);
       setPayTotal(Number(res.total) || 0);
     } catch (e) {
@@ -94,12 +101,12 @@ export default function RevenuePage() {
     } finally {
       setPayLoading(false);
     }
-  }, [page, limit, source]);
+  }, [page, limit, source, from, to]);
 
   const loadBoard = useCallback(async () => {
     setBoardLoading(true);
     try {
-      const res = await revenueApi.getPTRevenueLeaderboard({ limit: 20, sort_by: sortBy });
+      const res = await revenueApi.getPTRevenueLeaderboard({ limit: 20, sort_by: sortBy, from, to });
       setBoard(res.data || []);
     } catch (e) {
       message.error(e.message || 'Không tải được PT leaderboard');
@@ -107,7 +114,7 @@ export default function RevenuePage() {
     } finally {
       setBoardLoading(false);
     }
-  }, [sortBy]);
+  }, [sortBy, from, to]);
 
   useEffect(() => {
     loadOverview();
@@ -165,6 +172,18 @@ export default function RevenuePage() {
     [today, change],
   );
 
+  const selected = overview?.selected || {};
+  const selectedChange = overview?.selected_change_pct || {};
+  const selectedKpis = useMemo(
+    () => [
+      { title: 'Doanh thu', value: selected.gross, change: selectedChange.gross, tip: 'Tất cả đơn đã thanh toán trong khoảng đã chọn' },
+      { title: 'Nền tảng', value: selected.platform, change: selectedChange.platform, tip: 'Premium + gym + phần gym từ PT' },
+      { title: 'Phần PT', value: selected.pt_share, change: selectedChange.pt_share, tip: 'Công nợ PT (ledger)' },
+      { title: 'Số đơn', value: selected.orders, change: selectedChange.orders, isCount: true, tip: 'Giao dịch đã thanh toán' },
+    ],
+    [selected, selectedChange],
+  );
+
   const paymentColumns = [
     {
       title: 'Thời điểm',
@@ -186,7 +205,7 @@ export default function RevenuePage() {
       },
     },
     {
-      title: 'Item',
+      title: 'Nội dung',
       dataIndex: 'label',
       ellipsis: true,
     },
@@ -209,19 +228,19 @@ export default function RevenuePage() {
       render: (v) => v || '—',
     },
     {
-      title: 'Gross',
+      title: 'Tổng thu',
       dataIndex: 'amount',
       width: 120,
       render: (v, r) => money(v, r.currency || currency),
     },
     {
-      title: 'Platform',
+      title: 'Nền tảng',
       dataIndex: 'platform',
       width: 110,
       render: (v, r) => money(v, r.currency || currency),
     },
     {
-      title: 'PT share',
+      title: 'Phần PT',
       dataIndex: 'pt_share',
       width: 110,
       render: (v, r) => (v ? money(v, r.currency || currency) : '—'),
@@ -260,13 +279,13 @@ export default function RevenuePage() {
       ),
     },
     {
-      title: 'Gross',
+      title: 'Tổng thu',
       dataIndex: 'gross',
       sorter: (a, b) => a.gross - b.gross,
       render: (v) => money(v, currency),
     },
     {
-      title: 'PT owed',
+      title: 'PT nhận',
       dataIndex: 'pt_share',
       sorter: (a, b) => a.pt_share - b.pt_share,
       defaultSortOrder: sortBy === 'pt_share' ? 'descend' : undefined,
@@ -277,7 +296,7 @@ export default function RevenuePage() {
       ),
     },
     {
-      title: 'Platform',
+      title: 'Nền tảng',
       dataIndex: 'platform_share',
       sorter: (a, b) => a.platform_share - b.platform_share,
       render: (v) => money(v, currency),
@@ -309,14 +328,14 @@ export default function RevenuePage() {
             loadBoard();
           }}
         >
-          Refresh
+          Làm mới
         </Button>
       </div>
 
       <Row gutter={[16, 16]}>
         {kpis.map((k) => (
           <Col key={k.title} xs={24} sm={12} lg={6}>
-            <Card loading={loading} size="small">
+            <Card loading={initialLoading} size="small">
               <Statistic
                 title={k.title}
                 value={k.isCount ? Number(k.value || 0) : Number(k.value || 0)}
@@ -336,9 +355,46 @@ export default function RevenuePage() {
         ))}
       </Row>
 
+      <Card style={{ marginTop: 16 }} size="small">
+        <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
+          <div>
+            <Title level={5} style={{ margin: 0 }}>
+              Doanh thu theo khoảng thời gian
+            </Title>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              Áp dụng cho các số liệu bên dưới, xếp hạng PT &amp; lịch sử thanh toán
+              {overview?.range_from ? ` · ${dayjs(overview.range_from).format('DD/MM/YYYY')} – ${dayjs(overview.range_to).format('DD/MM/YYYY')}` : ''}
+            </Text>
+          </div>
+          <DateRangeFilter preset={preset} range={range} onChange={onChange} />
+        </Space>
+        <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+          {selectedKpis.map((k) => (
+            <Col key={k.title} xs={24} sm={12} lg={6}>
+              <Card loading={loading} size="small">
+                <Statistic
+                  title={k.title}
+                  value={Number(k.value || 0)}
+                  precision={0}
+                  prefix={k.isCount ? undefined : <DollarOutlined />}
+                  suffix={k.isCount ? undefined : '₫'}
+                  formatter={k.isCount ? undefined : (val) => Number(val || 0).toLocaleString('vi-VN')}
+                />
+                <div style={{ marginTop: 8 }}>
+                  <ChangeTag value={k.change} label="so với kỳ trước" />
+                </div>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {k.tip}
+                </Text>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </Card>
+
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} md={8}>
-          <Card loading={loading} title="All-time platform take" size="small">
+          <Card loading={initialLoading} title="Nền tảng nhận (tất cả)" size="small">
             <Statistic
               value={overview?.platform_take ?? 0}
               precision={0}
@@ -350,7 +406,7 @@ export default function RevenuePage() {
           </Card>
         </Col>
         <Col xs={24} md={8}>
-          <Card loading={loading} title="Công nợ PT (all-time)" size="small">
+          <Card loading={initialLoading} title="Công nợ PT (all-time)" size="small">
             <Statistic
               value={overview?.owed_to_pt ?? 0}
               precision={0}
@@ -363,7 +419,7 @@ export default function RevenuePage() {
           </Card>
         </Col>
         <Col xs={24} md={8}>
-          <Card loading={loading} title="Doanh thu 30 ngày" size="small">
+          <Card loading={initialLoading} title="Doanh thu 30 ngày" size="small">
             <Statistic
               value={overview?.last_30_days?.gross ?? 0}
               precision={0}
@@ -380,7 +436,7 @@ export default function RevenuePage() {
 
       <Card
         style={{ marginTop: 16 }}
-        loading={loading}
+        loading={initialLoading}
         size="small"
         title="Xu hướng doanh thu"
         extra={
@@ -389,8 +445,8 @@ export default function RevenuePage() {
             value={chartRange}
             onChange={setChartRange}
             options={[
-              { label: '7 days', value: 7 },
-              { label: '30 days', value: 30 },
+              { label: '7 ngày', value: 7 },
+              { label: '30 ngày', value: 30 },
             ]}
           />
         }
@@ -398,7 +454,7 @@ export default function RevenuePage() {
         <div style={{ width: '100%', height: 280 }}>
           {chartData.length === 0 ? (
             <div style={{ padding: 48, textAlign: 'center' }}>
-              <Text type="secondary">No daily series yet</Text>
+              <Text type="secondary">Chưa có dữ liệu theo ngày</Text>
             </div>
           ) : (
             <ResponsiveContainer>
@@ -451,18 +507,19 @@ export default function RevenuePage() {
         </div>
       </Card>
 
-      <Card title="Doanh thu theo nguồn (tất cả)" style={{ marginTop: 16 }} loading={loading} size="small">
+      <Card title="Doanh thu theo nguồn (khoảng đã chọn)" style={{ marginTop: 16 }} size="small">
         <Table
           rowKey="source"
+          loading={loading}
           pagination={false}
           size="middle"
-          dataSource={overview?.by_source || []}
+          dataSource={overview?.selected_by_source || []}
           columns={[
             { title: 'Nguồn', dataIndex: 'label' },
-            { title: 'Gross', dataIndex: 'gross', render: (v) => money(v, currency) },
-            { title: 'Platform', dataIndex: 'platform', render: (v) => money(v, currency) },
+            { title: 'Tổng thu', dataIndex: 'gross', render: (v) => money(v, currency) },
+            { title: 'Nền tảng', dataIndex: 'platform', render: (v) => money(v, currency) },
             {
-              title: 'PT share',
+              title: 'Phần PT',
               dataIndex: 'pt_share',
               render: (v) => (v ? money(v, currency) : '—'),
             },
@@ -476,21 +533,21 @@ export default function RevenuePage() {
         title={
           <span>
             <TrophyOutlined style={{ marginRight: 8, color: '#da1f27' }} />
-            PT ranking by revenue
+            Xếp hạng PT theo doanh thu (khoảng đã chọn)
           </span>
         }
         extra={
           <Space>
-            <Text type="secondary">Sort</Text>
+            <Text type="secondary">Sắp xếp</Text>
             <Select
               value={sortBy}
               style={{ width: 160 }}
               onChange={setSortBy}
               options={[
-                { value: 'pt_share', label: 'PT owed' },
+                { value: 'pt_share', label: 'PT nhận' },
                 { value: 'gross', label: 'Gross' },
                 { value: 'platform_share', label: 'Platform' },
-                { value: 'orders', label: 'Orders' },
+                { value: 'orders', label: 'Đơn' },
               ]}
             />
           </Space>

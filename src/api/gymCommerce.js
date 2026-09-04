@@ -50,9 +50,20 @@ export async function deleteMembershipPlan(id) {
   }
 }
 
-export async function listUserGymMemberships({ page = 1, limit = 20, status = '', q = '' } = {}) {
+export async function listUserGymMemberships({ page = 1, limit = 20, status = '', q = '', from, to } = {}) {
   try {
-    const { data } = await api.get('/admin/user-gym-memberships', { params: { page, limit, status, q } });
+    const { data } = await api.get('/admin/user-gym-memberships', {
+      params: { page, limit, status, q, from, to },
+    });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function createUserGymMembership({ user_id, plan_id }) {
+  try {
+    const { data } = await api.post('/admin/user-gym-memberships', { user_id, plan_id });
     return data;
   } catch (e) {
     throw new Error(errMessage(e));
@@ -71,6 +82,42 @@ export async function activateUserGymMembership(id) {
 export async function cancelUserGymMembership(id) {
   try {
     const { data } = await api.post(`/admin/user-gym-memberships/${id}/cancel`);
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function listPendingSessionReviews({ page = 1, limit = 20 } = {}) {
+  try {
+    const { data } = await api.get('/admin/pt-session-offers/pending-review', { params: { page, limit } });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function approveSessionOffer(id) {
+  try {
+    const { data } = await api.post(`/admin/pt-session-offers/${id}/approve`);
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function rejectSessionOffer(id) {
+  try {
+    const { data } = await api.post(`/admin/pt-session-offers/${id}/reject`);
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function undoSessionApproval(id) {
+  try {
+    const { data } = await api.post(`/admin/pt-session-offers/${id}/undo-approval`);
     return data;
   } catch (e) {
     throw new Error(errMessage(e));
@@ -158,9 +205,11 @@ export async function updateRevenueShare(payload) {
   }
 }
 
-export async function listPTEarnings({ page = 1, limit = 20, trainer_id, q = '' } = {}) {
+export async function listPTEarnings({ page = 1, limit = 20, trainer_id, q = '', from, to } = {}) {
   try {
-    const { data } = await api.get('/admin/pt-earnings', { params: { page, limit, trainer_id, q } });
+    const { data } = await api.get('/admin/pt-earnings', {
+      params: { page, limit, trainer_id, q, from, to },
+    });
     return data;
   } catch (e) {
     throw new Error(errMessage(e));
@@ -176,19 +225,28 @@ export async function setPTEarningPaidOut(id, paidOut) {
   }
 }
 
-export async function listPTPackagesAdmin({ page = 1, limit = 50, q = '' } = {}) {
+export async function listPTPackagesAdmin({ page = 1, limit = 50, q = '', trainer_id } = {}) {
   try {
-    const { data } = await api.get('/admin/pt-packages', { params: { page, limit, q } });
+    const { data } = await api.get('/admin/pt-packages', { params: { page, limit, q, trainer_id } });
     return data;
   } catch (e) {
     throw new Error(errMessage(e));
   }
 }
 
-export async function listUserPTPackages({ page = 1, limit = 20, status = '', trainer_id, user_id } = {}) {
+export async function createUserPTPackage({ user_id, pt_package_id }) {
+  try {
+    const { data } = await api.post('/admin/user-pt-packages', { user_id, pt_package_id });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
+export async function listUserPTPackages({ page = 1, limit = 20, status = '', trainer_id, user_id, from, to } = {}) {
   try {
     const { data } = await api.get('/admin/user-pt-packages', {
-      params: { page, limit, status, trainer_id, user_id },
+      params: { page, limit, status, trainer_id, user_id, from, to },
     });
     return data;
   } catch (e) {

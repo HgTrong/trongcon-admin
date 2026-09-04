@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Avatar, Card, Col, Row, Statistic, Table, Tag, Typography, message } from 'antd';
+import { Avatar, Card, Col, List, Row, Statistic, Table, Tag, Typography, message } from 'antd';
 import { Link } from 'react-router-dom';
+import dayjs from 'dayjs';
 import {
   ThunderboltOutlined,
   AppstoreOutlined,
@@ -15,6 +16,8 @@ import {
   TeamOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
+  UserAddOutlined,
+  CrownOutlined,
 } from '@ant-design/icons';
 import * as statsApi from '../../api/stats';
 import * as revenueApi from '../../api/revenue';
@@ -44,7 +47,7 @@ function ChangeTag({ value }) {
   return (
     <Tag color={up ? 'success' : 'error'} icon={up ? <ArrowUpOutlined /> : <ArrowDownOutlined />}>
       {up ? '+' : ''}
-      {n}% vs yd
+      {n}% so với hôm qua
     </Tag>
   );
 }
@@ -56,6 +59,8 @@ export default function Home() {
   const [topLoading, setTopLoading] = useState(true);
   const [revenue, setRevenue] = useState(null);
   const [revLoading, setRevLoading] = useState(true);
+  const [today, setToday] = useState(null);
+  const [todayLoading, setTodayLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -88,6 +93,16 @@ export default function Home() {
         if (mounted) setRevenue(null);
       } finally {
         if (mounted) setRevLoading(false);
+      }
+    })();
+    (async () => {
+      try {
+        const data = await revenueApi.getTodayActivity();
+        if (mounted) setToday(data);
+      } catch (e) {
+        if (mounted) setToday(null);
+      } finally {
+        if (mounted) setTodayLoading(false);
       }
     })();
     return () => {
@@ -184,7 +199,7 @@ export default function Home() {
       ),
     },
     {
-      title: 'Platform',
+      title: 'Nền tảng nhận',
       dataIndex: 'platform_share',
       render: (v) => money(v),
     },
@@ -195,12 +210,160 @@ export default function Home() {
     },
   ];
 
+  function TodayListItem({ title, description, price, time }) {
+    return (
+      <List.Item style={{ alignItems: 'flex-start' }}>
+        <List.Item.Meta
+          title={<span style={{ fontSize: 13.5 }}>{title}</span>}
+          description={<span style={{ fontSize: 12 }}>{description}</span>}
+        />
+        <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: 12 }}>
+          <div style={{ fontWeight: 600, fontSize: 13.5, whiteSpace: 'nowrap' }}>{price}</div>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {time}
+          </Text>
+        </div>
+      </List.Item>
+    );
+  }
+
   return (
     <div>
       <div className="trongcon-dashboard-hero">
         <Title level={4}>Tổng quan</Title>
         <Text type="secondary">Ảnh nhanh doanh thu và nội dung</Text>
       </div>
+
+      <Card
+        loading={todayLoading}
+        style={{ marginBottom: 16 }}
+        title={
+          <span>
+            <ThunderboltOutlined style={{ marginRight: 8, color: '#da1f27' }} />
+            Hoạt động hôm nay
+          </span>
+        }
+        extra={<Text type="secondary">{today?.date ? dayjs(today.date).format('DD/MM/YYYY') : dayjs().format('DD/MM/YYYY')}</Text>}
+      >
+        <Row gutter={[16, 16]}>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Học viên mới"
+              value={today?.new_users ?? 0}
+              prefix={<UserAddOutlined />}
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Doanh thu hôm nay"
+              value={formatVND(today?.revenue?.gross ?? 0)}
+              prefix={<DollarOutlined />}
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Số đơn hôm nay"
+              value={today?.revenue?.orders ?? 0}
+              prefix={<FundOutlined />}
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <Statistic
+              title="Gói PT bán được"
+              value={today?.new_pt_packages?.length ?? 0}
+              prefix={<TrophyOutlined />}
+            />
+          </Col>
+        </Row>
+        <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+          Doanh thu / số đơn hôm nay là tổng giá trị các đăng ký mới hôm nay (thẻ gym + gói PT + Premium) — chi tiết
+          từng đăng ký xem ở 3 danh sách bên dưới.
+        </Text>
+
+        <Row gutter={[16, 16]} style={{ marginTop: 20 }}>
+          <Col xs={24} lg={8}>
+            <Card
+              type="inner"
+              size="small"
+              title={
+                <span>
+                  <TeamOutlined style={{ marginRight: 6 }} />
+                  Hội viên gym mới
+                </span>
+              }
+            >
+              <List
+                size="small"
+                dataSource={today?.new_gym_memberships || []}
+                locale={{ emptyText: 'Chưa có hội viên mới hôm nay' }}
+                renderItem={(r) => (
+                  <TodayListItem
+                    key={r.id}
+                    title={r.user_name || r.user_email || '—'}
+                    description={r.plan_name}
+                    price={money(r.price)}
+                    time={r.created_at ? dayjs(r.created_at).format('HH:mm') : '—'}
+                  />
+                )}
+              />
+            </Card>
+          </Col>
+          <Col xs={24} lg={8}>
+            <Card
+              type="inner"
+              size="small"
+              title={
+                <span>
+                  <TrophyOutlined style={{ marginRight: 6 }} />
+                  Gói PT bán mới
+                </span>
+              }
+            >
+              <List
+                size="small"
+                dataSource={today?.new_pt_packages || []}
+                locale={{ emptyText: 'Chưa có gói PT nào bán hôm nay' }}
+                renderItem={(r) => (
+                  <TodayListItem
+                    key={r.id}
+                    title={r.student_name || r.student_email || '—'}
+                    description={`${r.trainer_name || 'PT'} · ${r.package_title || 'Gói PT'} · ${r.session_count ?? 0} buổi`}
+                    price={money(r.price)}
+                    time={r.created_at ? dayjs(r.created_at).format('HH:mm') : '—'}
+                  />
+                )}
+              />
+            </Card>
+          </Col>
+          <Col xs={24} lg={8}>
+            <Card
+              type="inner"
+              size="small"
+              title={
+                <span>
+                  <CrownOutlined style={{ marginRight: 6 }} />
+                  Premium mới
+                </span>
+              }
+            >
+              <List
+                size="small"
+                dataSource={today?.new_premium || []}
+                locale={{ emptyText: 'Chưa có ai mua Premium hôm nay' }}
+                renderItem={(r) => (
+                  <TodayListItem
+                    key={r.id}
+                    title={r.user_name || r.user_email || '—'}
+                    description={r.plan_name}
+                    price={money(r.price)}
+                    time={r.created_at ? dayjs(r.created_at).format('HH:mm') : '—'}
+                  />
+                )}
+              />
+            </Card>
+          </Col>
+        </Row>
+      </Card>
 
       <Card
         loading={revLoading}
@@ -216,21 +379,21 @@ export default function Home() {
         <Row gutter={[16, 16]}>
           <Col xs={24} sm={12} lg={6}>
             <Statistic
-              title="Gross hôm nay"
+              title="Tổng thu hôm nay"
               value={formatVND(revenue?.today?.gross ?? 0)}
             />
             <ChangeTag value={revenue?.change_pct?.gross} />
           </Col>
           <Col xs={24} sm={12} lg={6}>
             <Statistic
-              title="Platform hôm nay"
+              title="Nền tảng nhận hôm nay"
               value={formatVND(revenue?.today?.platform ?? 0)}
             />
             <ChangeTag value={revenue?.change_pct?.platform} />
           </Col>
           <Col xs={24} sm={12} lg={6}>
             <Statistic
-              title="Platform (tất cả)"
+              title="Nền tảng nhận (tất cả)"
               value={formatVND(revenue?.platform_take ?? 0)}
               prefix={<FundOutlined />}
             />

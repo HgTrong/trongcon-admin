@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Modal, Space, Table, Typography, message } from 'antd';
+import { Button, Card, Input, Modal, Space, Table, Typography, message } from 'antd';
 import { DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as usersApi from '../../api/users';
@@ -45,11 +45,13 @@ export default function Users() {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [orderBy, setOrderBy] = useState('id');
   const [orderDir, setOrderDir] = useState('DESC');
+  const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
 
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await usersApi.listUsers({ page, limit, order_by: orderBy, order_dir: orderDir });
+      const res = await usersApi.listUsers({ page, limit, order_by: orderBy, order_dir: orderDir, q: search });
       setRows(res.data || []);
       setTotal(res.total ?? 0);
     } catch (e) {
@@ -59,7 +61,12 @@ export default function Users() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, orderBy, orderDir]);
+  }, [page, limit, orderBy, orderDir, search]);
+
+  const onSearch = (value) => {
+    setPage(1);
+    setSearch(value.trim());
+  };
 
   useEffect(() => {
     fetchList();
@@ -83,8 +90,8 @@ export default function Users() {
   const onDeleteSelected = () => {
     const ids = selectedRowKeys;
     Modal.confirm({
-      title: 'Delete selected users?',
-      content: `Selected: ${ids.length}`,
+      title: 'Xóa các user đã chọn?',
+      content: `Đã chọn: ${ids.length}`,
       okText: 'Xóa',
       okType: 'danger',
       cancelText: 'Hủy',
@@ -181,10 +188,10 @@ export default function Users() {
           </Title>
           <Space>
             <Button icon={<ReloadOutlined />} onClick={fetchList}>
-              Refresh
+              Làm mới
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              Add user
+              Thêm user
             </Button>
             <Button
               danger
@@ -192,10 +199,23 @@ export default function Users() {
               disabled={selectedRowKeys.length === 0}
               onClick={onDeleteSelected}
             >
-              Delete
+              Xóa
             </Button>
           </Space>
         </Space>
+
+        <Input.Search
+          allowClear
+          placeholder="Tìm theo email hoặc tên…"
+          value={searchInput}
+          onChange={(e) => {
+            const value = e.target.value;
+            setSearchInput(value);
+            if (!value) onSearch('');
+          }}
+          onSearch={onSearch}
+          style={{ maxWidth: 320 }}
+        />
 
         <Table
           size="small"

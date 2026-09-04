@@ -6,9 +6,9 @@ function errMessage(e) {
   return e?.message || 'Request failed';
 }
 
-export async function listUsers({ page = 1, limit = 10, order_by = 'id', order_dir = 'DESC' } = {}) {
+export async function listUsers({ page = 1, limit = 10, order_by = 'id', order_dir = 'DESC', q } = {}) {
   try {
-    const { data } = await api.get('/admin/users', { params: { page, limit, order_by, order_dir } });
+    const { data } = await api.get('/admin/users', { params: { page, limit, order_by, order_dir, q: q || undefined } });
     return data;
   } catch (e) {
     throw new Error(errMessage(e));

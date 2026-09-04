@@ -18,7 +18,9 @@ import SubscriptionPlans from './subscriptionPlans';
 import UserSubscriptions from './userSubscriptions';
 import GymMembershipPlans from './gymMembershipPlans';
 import UserGymMemberships from './userGymMemberships';
+import WalkInRegister from './walkInRegister';
 import GymCheckIns from './gymCheckIns';
+import SessionReviews from './sessionReviews';
 import GroupClasses from './groupClasses';
 import RevenueShare from './revenueShare';
 import PTEarnings from './ptEarnings';
@@ -36,8 +38,10 @@ export const routes = [
   { path: 'subscription-plans', name: 'Gói Premium', icon: 'CrownOutlined', component: SubscriptionPlans, exact: true },
   { path: 'user-subscriptions', name: 'Đăng ký Premium', icon: 'ScheduleOutlined', component: UserSubscriptions, exact: true },
   { path: 'gym-membership-plans', name: 'Gói thẻ hội viên', icon: 'IdcardOutlined', component: GymMembershipPlans, exact: true },
+  { path: 'walk-in-register', name: 'Đăng ký tại quầy', icon: 'UserAddOutlined', component: WalkInRegister, exact: true },
   { path: 'user-gym-memberships', name: 'Hội viên gym', icon: 'IdcardOutlined', component: UserGymMemberships, exact: true },
   { path: 'gym-check-ins', name: 'QR Check-in', icon: 'QrcodeOutlined', component: GymCheckIns, exact: true },
+  { path: 'session-reviews', name: 'Buổi tập chờ duyệt', icon: 'CheckCircleOutlined', component: SessionReviews, exact: true },
   { path: 'group-classes', name: 'Lớp nhóm', icon: 'CalendarOutlined', component: GroupClasses, exact: true },
   { path: 'user-pt-packages', name: 'Gói PT đã bán', icon: 'IdcardOutlined', component: UserPTPackages, exact: true },
   { path: 'revenue-share', name: 'Chia doanh thu', icon: 'PieChartOutlined', component: RevenueShare, exact: true },

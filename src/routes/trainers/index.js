@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Modal, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Input, Modal, Space, Table, Tag, Typography, message } from 'antd';
 import { CalendarOutlined, DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as gymApi from '../../api/gym';
@@ -28,11 +28,13 @@ export default function Trainers() {
   const [opsOpen, setOpsOpen] = useState(false);
   const [opsTrainer, setOpsTrainer] = useState(null);
   const [opsHints, setOpsHints] = useState({}); // id -> { active_clients, accepting, paused, rating }
+  const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
 
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await gymApi.listTrainers({ page, limit, order_by: orderBy, order_dir: orderDir });
+      const res = await gymApi.listTrainers({ page, limit, order_by: orderBy, order_dir: orderDir, q: search });
       const data = res.data || [];
       setRows(data);
       setTotal(Number(res.total) || 0);
@@ -66,11 +68,16 @@ export default function Trainers() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, orderBy, orderDir]);
+  }, [page, limit, orderBy, orderDir, search]);
 
   useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  const onSearch = (value) => {
+    setPage(1);
+    setSearch(value.trim());
+  };
 
   useEffect(() => {
     gymApi
@@ -179,7 +186,9 @@ export default function Trainers() {
               disabled={selectedRowKeys.length === 0}
               onClick={() => {
                 Modal.confirm({
-                  title: 'Delete selected trainer profiles?',
+                  title: 'Xóa các hồ sơ HLV đã chọn?',
+                  okText: 'Xóa',
+                  cancelText: 'Hủy',
                   okType: 'danger',
                   onOk: async () => {
                     await Promise.all(selectedRowKeys.map((id) => gymApi.deleteTrainer(id)));
@@ -190,10 +199,22 @@ export default function Trainers() {
                 });
               }}
             >
-              Delete
+              Xóa
             </Button>
           </Space>
         </Space>
+        <Input.Search
+          allowClear
+          placeholder="Tìm theo tên HLV…"
+          value={searchInput}
+          onChange={(e) => {
+            const value = e.target.value;
+            setSearchInput(value);
+            if (!value) onSearch('');
+          }}
+          onSearch={onSearch}
+          style={{ maxWidth: 320 }}
+        />
         <Table
           size="small"
           rowKey="id"

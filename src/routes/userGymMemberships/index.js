@@ -4,19 +4,20 @@ import { ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as gymCommerceApi from '../../api/gymCommerce';
 import { formatVND } from '../../utils/money';
+import DateRangeFilter, { useDateRangeFilter } from '../../components/DateRangeFilter';
 
 const { Title, Text } = Typography;
 
 function statusTag(status) {
   switch (status) {
     case 'active':
-      return <Tag color="green">Active</Tag>;
+      return <Tag color="green">Đang hoạt động</Tag>;
     case 'pending':
-      return <Tag color="gold">Pending</Tag>;
+      return <Tag color="gold">Chờ thanh toán</Tag>;
     case 'expired':
-      return <Tag>Expired</Tag>;
+      return <Tag>Hết hạn</Tag>;
     case 'canceled':
-      return <Tag color="red">Canceled</Tag>;
+      return <Tag color="red">Đã hủy</Tag>;
     default:
       return <Tag>{status || '—'}</Tag>;
   }
@@ -31,11 +32,12 @@ export default function UserGymMemberships() {
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
   const [actingId, setActingId] = useState(null);
+  const { preset, range, onChange, from, to } = useDateRangeFilter('month');
 
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await gymCommerceApi.listUserGymMemberships({ page, limit, status, q });
+      const res = await gymCommerceApi.listUserGymMemberships({ page, limit, status, q, from, to });
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
@@ -44,7 +46,7 @@ export default function UserGymMemberships() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, status, q]);
+  }, [page, limit, status, q, from, to]);
 
   useEffect(() => {
     fetchList();
@@ -115,7 +117,7 @@ export default function UserGymMemberships() {
       render: (_, r) => formatVND(r.price ?? 0),
     },
     {
-      title: 'Txn',
+      title: 'Mã giao dịch',
       dataIndex: 'vnp_txn_ref',
       ellipsis: true,
       render: (v) => v || '—',
@@ -155,12 +157,12 @@ export default function UserGymMemberships() {
           <Title level={4} style={{ margin: 0 }}>
             Hội viên gym
           </Title>
-          <Text type="secondary">Club passes — who is active and until when.</Text>
+          <Text type="secondary">Thẻ hội viên gym — ai đang hoạt động và đến khi nào.</Text>
         </div>
         <Space wrap>
           <Input.Search
             allowClear
-            placeholder="Email / name"
+            placeholder="Email / tên"
             onSearch={(v) => {
               setPage(1);
               setQ(v.trim());
@@ -182,6 +184,7 @@ export default function UserGymMemberships() {
               { value: 'canceled', label: 'Đã hủy' },
             ]}
           />
+          <DateRangeFilter preset={preset} range={range} onChange={onChange} />
           <Button icon={<ReloadOutlined />} onClick={fetchList} />
         </Space>
       </Space>

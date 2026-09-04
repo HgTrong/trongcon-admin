@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Card, Input, Space, Table, Typography, message } from 'antd';
-import { CameraOutlined, QrcodeOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Input, Row, Space, Statistic, Table, Typography, message } from 'antd';
+import { CameraOutlined, QrcodeOutlined, ReloadOutlined, TeamOutlined, CheckCircleOutlined, UserOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { Html5Qrcode } from 'html5-qrcode';
 import * as gymApi from '../../api/gym';
@@ -19,6 +19,7 @@ export default function GymCheckIns() {
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState(null);
   const [rows, setRows] = useState([]);
+  const [stats, setStats] = useState({ active_members: 0, checked_in_today: 0, unique_members_today: 0 });
   const [loading, setLoading] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraStarting, setCameraStarting] = useState(false);
@@ -31,6 +32,9 @@ export default function GymCheckIns() {
     try {
       const res = await gymApi.listGymCheckIns();
       setRows(res.data || []);
+      setStats(
+        res.stats || { active_members: 0, checked_in_today: 0, unique_members_today: 0 },
+      );
     } catch (e) {
       message.error(e?.message || 'Không tải được check-in');
     } finally {
@@ -85,7 +89,18 @@ export default function GymCheckIns() {
     scanner
       .start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: 240 },
+        {
+          fps: 8,
+          qrbox: 260,
+          // 720p gives jsQR enough pixels to decode the dense JWT QR (the original
+          // ~480p default was too coarse) without the decode-per-frame cost of full
+          // 1080p, which was heavy enough to visibly stutter the UI.
+          videoConstraints: { width: { ideal: 1280 }, height: { ideal: 720 } },
+          // Use the browser's native, hardware-accelerated barcode reader when
+          // available (Chrome/Edge) instead of the pure-JS jsQR fallback — much
+          // smoother, and it transparently falls back to jsQR where unsupported.
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        },
         (decodedText) => handleScanned(decodedText),
         () => {}, // per-frame "no QR found" noise — nothing to do
       )
@@ -125,6 +140,37 @@ export default function GymCheckIns() {
           Học viên mở thẻ hội viên → QR xoay 60s. Bật camera để quét trực tiếp, hoặc dán token vào ô bên dưới nếu máy
           không có camera.
         </Text>
+
+        <Row gutter={16}>
+          <Col xs={24} sm={8}>
+            <Card size="small">
+              <Statistic
+                title="Hội viên đang hoạt động"
+                value={stats.active_members}
+                prefix={<TeamOutlined />}
+              />
+            </Card>
+          </Col>
+          <Col xs={24} sm={8}>
+            <Card size="small">
+              <Statistic
+                title="Đã check-in hôm nay"
+                value={stats.checked_in_today}
+                prefix={<CheckCircleOutlined />}
+                valueStyle={{ color: '#da1f27' }}
+              />
+            </Card>
+          </Col>
+          <Col xs={24} sm={8}>
+            <Card size="small">
+              <Statistic
+                title="Số hội viên đã đến hôm nay"
+                value={stats.unique_members_today}
+                prefix={<UserOutlined />}
+              />
+            </Card>
+          </Col>
+        </Row>
 
         <Space direction="vertical" style={{ width: '100%', maxWidth: 360 }}>
           <Button

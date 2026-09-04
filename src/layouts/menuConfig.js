@@ -22,6 +22,8 @@ import {
   CrownOutlined,
   MailOutlined,
   QuestionCircleOutlined,
+  UserAddOutlined,
+  CheckCircleOutlined,
 } from '@ant-design/icons';
 
 /** Parent submenu keys that should stay open for the current route. */
@@ -94,6 +96,11 @@ export function getMenuItems() {
           label: 'Gói thẻ hội viên',
         },
         {
+          key: '/app/walk-in-register',
+          icon: <UserAddOutlined />,
+          label: 'Đăng ký tại quầy',
+        },
+        {
           key: '/app/user-gym-memberships',
           icon: <ScheduleOutlined />,
           label: 'Hội viên gym',
@@ -102,6 +109,11 @@ export function getMenuItems() {
           key: '/app/gym-check-ins',
           icon: <QrcodeOutlined />,
           label: 'QR Check-in',
+        },
+        {
+          key: '/app/session-reviews',
+          icon: <CheckCircleOutlined />,
+          label: 'Buổi tập chờ duyệt',
         },
         {
           key: '/app/group-classes',

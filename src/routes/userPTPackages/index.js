@@ -4,19 +4,20 @@ import { ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as gymCommerceApi from '../../api/gymCommerce';
 import { formatVND } from '../../utils/money';
+import DateRangeFilter, { useDateRangeFilter } from '../../components/DateRangeFilter';
 
 const { Title, Text } = Typography;
 
 function statusTag(status) {
   switch (status) {
     case 'active':
-      return <Tag color="green">Active</Tag>;
+      return <Tag color="green">Đang hoạt động</Tag>;
     case 'pending':
-      return <Tag color="gold">Pending</Tag>;
+      return <Tag color="gold">Chờ thanh toán</Tag>;
     case 'expired':
-      return <Tag>Expired</Tag>;
+      return <Tag>Hết hạn</Tag>;
     case 'canceled':
-      return <Tag color="red">Canceled</Tag>;
+      return <Tag color="red">Đã hủy</Tag>;
     default:
       return <Tag>{status || '—'}</Tag>;
   }
@@ -50,14 +51,14 @@ function SessionExpand({ packageId }) {
   const columns = [
     { title: '#', dataIndex: 'session_index', width: 60 },
     {
-      title: 'Taught',
+      title: 'Đã dạy lúc',
       dataIndex: 'taught_at',
       width: 160,
       render: (v) => (v ? dayjs(v).format('DD/MM/YYYY HH:mm') : '—'),
     },
-    { title: 'Note', dataIndex: 'note', ellipsis: true, render: (v) => v || '—' },
+    { title: 'Ghi chú', dataIndex: 'note', ellipsis: true, render: (v) => v || '—' },
     {
-      title: 'Proof',
+      title: 'Minh chứng',
       dataIndex: 'proof_image_url',
       width: 100,
       render: (url) =>
@@ -77,7 +78,7 @@ function SessionExpand({ packageId }) {
       columns={columns}
       dataSource={rows}
       pagination={false}
-      locale={{ emptyText: 'No taught sessions yet' }}
+      locale={{ emptyText: 'Chưa có buổi tập nào được ghi nhận' }}
     />
   );
 }
@@ -89,11 +90,12 @@ export default function UserPTPackages() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [status, setStatus] = useState('');
+  const { preset, range, onChange, from, to } = useDateRangeFilter('month');
 
   const fetchList = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await gymCommerceApi.listUserPTPackages({ page, limit, status });
+      const res = await gymCommerceApi.listUserPTPackages({ page, limit, status, from, to });
       setRows(res.data || []);
       setTotal(Number(res.total) || 0);
     } catch (e) {
@@ -102,7 +104,7 @@ export default function UserPTPackages() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, status]);
+  }, [page, limit, status, from, to]);
 
   useEffect(() => {
     fetchList();
@@ -152,7 +154,7 @@ export default function UserPTPackages() {
       render: (v) => (v ? dayjs(v).format('DD/MM/YYYY') : '—'),
     },
     {
-      title: 'Txn',
+      title: 'Mã giao dịch',
       dataIndex: 'vnp_txn_ref',
       ellipsis: true,
       render: (v) => v || '—',
@@ -166,7 +168,7 @@ export default function UserPTPackages() {
           <Title level={4} style={{ margin: 0 }}>
             Gói PT đã bán
           </Title>
-          <Text type="secondary">Who paid which PT package — expand a row to see taught sessions + photo proof.</Text>
+          <Text type="secondary">Ai đã mua gói PT nào — mở rộng dòng để xem các buổi đã dạy kèm ảnh minh chứng.</Text>
         </div>
         <Space wrap>
           <Select
@@ -177,15 +179,16 @@ export default function UserPTPackages() {
               setStatus(v);
             }}
             options={[
-              { value: '', label: 'All status' },
+              { value: '', label: 'Tất cả trạng thái' },
               { value: 'active', label: 'Đang hoạt động' },
               { value: 'pending', label: 'Chờ thanh toán' },
               { value: 'expired', label: 'Hết hạn' },
               { value: 'canceled', label: 'Đã hủy' },
             ]}
           />
+          <DateRangeFilter preset={preset} range={range} onChange={onChange} />
           <Button icon={<ReloadOutlined />} onClick={fetchList}>
-            Refresh
+            Làm mới
           </Button>
         </Space>
       </Space>
