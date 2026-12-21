@@ -1,0 +1,18 @@
+[build]
+  command = "npx react-scripts build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Do not fail the build on ESLint warnings
+  CI = "false"
+  # Base URL only; the app appends /api/v1
+  REACT_APP_API_URL = "https://trongcon-api.onrender.com"
+  # Absolute asset paths (package.json homepage "." breaks deep-link refresh)
+  PUBLIC_URL = "/"
+
+# SPA fallback for BrowserRouter
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
