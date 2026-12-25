@@ -17,6 +17,7 @@ import {
 import { LeftOutlined, RightOutlined, ReloadOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import * as gymApi from '../../api/gym';
+import ContentViewLogModal from './ContentViewLogModal';
 
 const { Title, Text } = Typography;
 
@@ -78,6 +79,7 @@ export default function TrainerOpsDrawer({ open, trainer, onClose }) {
   const [overview, setOverview] = useState(null);
   const [quality, setQuality] = useState(null);
   const [funnel, setFunnel] = useState(null);
+  const [viewLogContent, setViewLogContent] = useState(null);
   const [calendar, setCalendar] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [clients, setClients] = useState([]);
@@ -615,7 +617,19 @@ export default function TrainerOpsDrawer({ open, trainer, onClose }) {
                         }[v] || v),
                     },
                     { title: 'Tiêu đề', dataIndex: 'title', ellipsis: true },
-                    { title: 'Xem', dataIndex: 'views', width: 70 },
+                    {
+                      title: 'Xem',
+                      dataIndex: 'views',
+                      width: 130,
+                      render: (v, r) =>
+                        r.content_type === 'routine' ? (
+                          <Button type="link" size="small" style={{ padding: 0 }} onClick={() => setViewLogContent(r)}>
+                            {v} · Xem nhật ký
+                          </Button>
+                        ) : (
+                          v
+                        ),
+                    },
                     { title: 'Thích', dataIndex: 'likes', width: 70 },
                     { title: 'Lưu', dataIndex: 'saves', width: 70 },
                     { title: 'Hồ sơ', dataIndex: 'profile_visits', width: 80 },
@@ -629,6 +643,14 @@ export default function TrainerOpsDrawer({ open, trainer, onClose }) {
           },
         ]}
       />
+      {viewLogContent ? (
+        <ContentViewLogModal
+          key={viewLogContent.content_id}
+          trainerId={trainerId}
+          content={viewLogContent}
+          onClose={() => setViewLogContent(null)}
+        />
+      ) : null}
     </Drawer>
   );
 }

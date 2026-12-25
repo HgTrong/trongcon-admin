@@ -116,6 +116,15 @@ export async function getTrainerContentFunnel(id) {
   }
 }
 
+export async function listTrainerContentViews(id, params) {
+  try {
+    const { data } = await api.get(`/admin/trainers/${id}/content-views`, { params });
+    return data;
+  } catch (e) {
+    throw new Error(errMessage(e));
+  }
+}
+
 export async function getTrainerQuality(id) {
   try {
     const { data } = await api.get(`/admin/trainers/${id}/quality`);
